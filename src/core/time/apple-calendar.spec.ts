@@ -264,7 +264,7 @@ describe('the Day View', () => {
       shortLabel: 'Tue, Dec 8',
       relative: 'in 24 days',
       week: 50,
-      holiday: 'Immaculate Conception',
+      holiday: 'Mariä Empfängnis',
       countdowns: ['Release'],
       events: [],
     });

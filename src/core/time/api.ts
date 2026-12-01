@@ -179,7 +179,7 @@ export function createTime(store: Store, server?: CalendarServer): TimeApi {
     const holidayDays = new Map<string, string>();
     const bridgeDays = new Map<string, number>();
     for (const year of calendar.yearsShown(clock.now(), offset)) {
-      for (const holiday of holidays.holidays(year, language())) holidayDays.set(holiday.date, holiday.name);
+      for (const holiday of holidays.holidays(year)) holidayDays.set(holiday.date, holiday.name);
       for (const bridge of holidays.bridgeDays(year)) bridgeDays.set(bridge.date, bridge.days);
     }
     const countdownDays = new Map<string, string[]>();
@@ -193,7 +193,7 @@ export function createTime(store: Store, server?: CalendarServer): TimeApi {
   const day = (date: string) => {
     const details = calendar.describeDay(date, clock.now(), language());
     if (!details) return undefined;
-    const holiday = holidays.holidays(Number(date.slice(0, 4)), language()).find((candidate) => candidate.date === date)?.name;
+    const holiday = holidays.holidays(Number(date.slice(0, 4))).find((candidate) => candidate.date === date)?.name;
     const bridge = holidays.bridgeDays(Number(date.slice(0, 4))).find((candidate) => candidate.date === date);
     const countdowns = state()
       .countdowns.filter((candidate) => candidate.date === date)

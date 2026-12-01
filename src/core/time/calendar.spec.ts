@@ -129,7 +129,7 @@ describe('a day in the Calendar', () => {
   });
 });
 
-/** Every day of the month (not the neighbouring months' days) that has a holiday, as "2026-12-25 Christmas Day". */
+/** Every day of the month (not the neighbouring months' days) that has a holiday, as "2026-12-25 Christtag". */
 const holidaysIn = (month: CalendarMonth) =>
   month.weeks.flatMap((w) => w.days).flatMap((day) => (day.inMonth && day.holiday ? [`${day.date} ${day.holiday}`] : []));
 
@@ -185,19 +185,19 @@ describe('Austrian public holidays on the Calendar', () => {
 
     // Easter Sunday 2026 is 5 April.
     expect(holidaysOfYear(webos)).toEqual([
-      '2026-01-01 New Year’s Day',
-      '2026-01-06 Epiphany',
-      '2026-04-06 Easter Monday',
-      '2026-05-01 Labour Day',
-      '2026-05-14 Ascension Day',
-      '2026-05-25 Whit Monday',
-      '2026-06-04 Corpus Christi',
-      '2026-08-15 Assumption Day',
-      '2026-10-26 National Day',
-      '2026-11-01 All Saints’ Day',
-      '2026-12-08 Immaculate Conception',
-      '2026-12-25 Christmas Day',
-      '2026-12-26 St. Stephen’s Day',
+      '2026-01-01 Neujahr',
+      '2026-01-06 Heilige Drei Könige',
+      '2026-04-06 Ostermontag',
+      '2026-05-01 Staatsfeiertag',
+      '2026-05-14 Christi Himmelfahrt',
+      '2026-05-25 Pfingstmontag',
+      '2026-06-04 Fronleichnam',
+      '2026-08-15 Mariä Himmelfahrt',
+      '2026-10-26 Nationalfeiertag',
+      '2026-11-01 Allerheiligen',
+      '2026-12-08 Mariä Empfängnis',
+      '2026-12-25 Christtag',
+      '2026-12-26 Stefanitag',
     ]);
   });
 
@@ -209,20 +209,20 @@ describe('Austrian public holidays on the Calendar', () => {
   ])('finds Easter in %i: Easter Monday is %s and Corpus Christi %s', async (year, easterMonday, corpusChristi) => {
     const { webos } = await webosOn(new Date(year, 0, 1, 9, 0));
 
-    expect(holidaysOfYear(webos)).toEqual(expect.arrayContaining([`${easterMonday} Easter Monday`, `${corpusChristi} Corpus Christi`]));
+    expect(holidaysOfYear(webos)).toEqual(expect.arrayContaining([`${easterMonday} Ostermontag`, `${corpusChristi} Fronleichnam`]));
   });
 
   it('marks next year’s holidays on the days that fill out December', async () => {
     // December 2026's last week runs into 2027: 1 January is a Friday.
     const { webos } = await webosOn(new Date(2026, 11, 1, 9, 0));
 
-    expect(dayOf(webos.calendar.month(), '2027-01-01')).toMatchObject({ inMonth: false, holiday: 'New Year’s Day' });
+    expect(dayOf(webos.calendar.month(), '2027-01-01')).toMatchObject({ inMonth: false, holiday: 'Neujahr' });
   });
 
   it('leaves ordinary days without a holiday', async () => {
     const { webos } = await webosOn(new Date(2026, 10, 12, 9, 0));
 
-    expect(holidaysIn(webos.calendar.month())).toEqual(['2026-11-01 All Saints’ Day']);
+    expect(holidaysIn(webos.calendar.month())).toEqual(['2026-11-01 Allerheiligen']);
     expect(dayOf(webos.calendar.month(), '2026-11-12')?.holiday).toBeUndefined();
   });
 });

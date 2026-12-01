@@ -173,7 +173,7 @@ export class CalendarWidget {
     return `${details.label}, ${details.relative}.${names ? ` ${names}.` : ''} ${action}`;
   }
 
-  /** The day's holiday or bridge day, Countdowns and events, for its tooltip: "Christmas Day · Release · Standup". Empty for a plain day. */
+  /** The day's holiday or bridge day, Countdowns and events, for its tooltip: "Christtag · Release · Standup". Empty for a plain day. */
   protected namesOf(day: CalendarDay): string {
     const bridge = day.bridge ? [this.t().bridge(day.bridge)] : [];
     return [...(day.holiday ? [day.holiday] : []), ...bridge, ...day.countdowns, ...day.events].join(' · ');

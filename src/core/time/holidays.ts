@@ -1,7 +1,6 @@
-import type { Language } from '../language';
 import { daysFrom, isoDate } from './calendar';
 
-/** A public holiday in Austria: its day as `2026-12-25`, and its name. */
+/** A public holiday in Austria: its day as `2026-12-25`, and its Austrian name, in every language: "Christtag". */
 export interface Holiday {
   date: string;
   name: string;
@@ -26,27 +25,27 @@ function easterSunday(year: number): Date {
   return new Date(year, month - 1, day);
 }
 
-/** Austria's 13 public holidays in `year`, from its Arbeitsruhegesetz, in date order, named in `language`. */
-export function holidays(year: number, language: Language): Holiday[] {
+/** Austria's 13 public holidays in `year`, from its Arbeitsruhegesetz, in date order. */
+export function holidays(year: number): Holiday[] {
   const easter = easterSunday(year);
   const fixed = (month: number, day: number) => new Date(year, month - 1, day);
   const fromEaster = (days: number) => new Date(year, easter.getMonth(), easter.getDate() + days);
-  const days: [Date, Record<Language, string>][] = [
-    [fixed(1, 1), { en: 'New Year’s Day', de: 'Neujahr' }],
-    [fixed(1, 6), { en: 'Epiphany', de: 'Heilige Drei Könige' }],
-    [fromEaster(1), { en: 'Easter Monday', de: 'Ostermontag' }],
-    [fixed(5, 1), { en: 'Labour Day', de: 'Staatsfeiertag' }],
-    [fromEaster(39), { en: 'Ascension Day', de: 'Christi Himmelfahrt' }],
-    [fromEaster(50), { en: 'Whit Monday', de: 'Pfingstmontag' }],
-    [fromEaster(60), { en: 'Corpus Christi', de: 'Fronleichnam' }],
-    [fixed(8, 15), { en: 'Assumption Day', de: 'Mariä Himmelfahrt' }],
-    [fixed(10, 26), { en: 'National Day', de: 'Nationalfeiertag' }],
-    [fixed(11, 1), { en: 'All Saints’ Day', de: 'Allerheiligen' }],
-    [fixed(12, 8), { en: 'Immaculate Conception', de: 'Mariä Empfängnis' }],
-    [fixed(12, 25), { en: 'Christmas Day', de: 'Christtag' }],
-    [fixed(12, 26), { en: 'St. Stephen’s Day', de: 'Stefanitag' }],
+  const days: [Date, string][] = [
+    [fixed(1, 1), 'Neujahr'],
+    [fixed(1, 6), 'Heilige Drei Könige'],
+    [fromEaster(1), 'Ostermontag'],
+    [fixed(5, 1), 'Staatsfeiertag'],
+    [fromEaster(39), 'Christi Himmelfahrt'],
+    [fromEaster(50), 'Pfingstmontag'],
+    [fromEaster(60), 'Fronleichnam'],
+    [fixed(8, 15), 'Mariä Himmelfahrt'],
+    [fixed(10, 26), 'Nationalfeiertag'],
+    [fixed(11, 1), 'Allerheiligen'],
+    [fixed(12, 8), 'Mariä Empfängnis'],
+    [fixed(12, 25), 'Christtag'],
+    [fixed(12, 26), 'Stefanitag'],
   ];
-  return days.map(([date, name]) => ({ date: isoDate(date), name: name[language] })).sort((a, b) => a.date.localeCompare(b.date));
+  return days.map(([date, name]) => ({ date: isoDate(date), name })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /**
@@ -68,7 +67,7 @@ const bridgeDaysByYear = new Map<number, BridgeDay[]>();
 export function bridgeDays(year: number): BridgeDay[] {
   const cached = bridgeDaysByYear.get(year);
   if (cached) return cached;
-  const holidayDates = new Set([year - 1, year, year + 1].flatMap((y) => holidays(y, 'en').map((holiday) => holiday.date)));
+  const holidayDates = new Set([year - 1, year, year + 1].flatMap((y) => holidays(y).map((holiday) => holiday.date)));
   const dayOff = (date: Date) => date.getDay() === 0 || date.getDay() === 6 || holidayDates.has(isoDate(date));
   /** The day `days` days after `date`, built from its parts so daylight saving can't shift it. */
   const shift = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);

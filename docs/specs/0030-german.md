@@ -5,7 +5,7 @@ Related: [Spec 0028: Turning Developer Tools Off](0028-developer-tools-setting.m
 
 ## Problem Statement
 
-Someone who uses webOS every day, but would rather read German than English, sees every Widget, App, button and date in English: "Thursday, January 14", "2:30 PM", "Rain from 9 PM", "Christmas Day". webOS should speak their language, and keep speaking it on every new tab.
+Someone who uses webOS every day, but would rather read German than English, sees every Widget, App, button and date in English: "Thursday, January 14", "2:30 PM", "Rain from 9 PM". webOS should speak their language, and keep speaking it on every new tab.
 
 ## Solution
 
@@ -13,11 +13,12 @@ Someone who uses webOS every day, but would rather read German than English, see
 
 - Every Widget, App, button, hint, notice and toast, and what screen readers are told.
 - Dates in Austrian German, "Donnerstag, 14. Jänner", and times on the 24-hour clock, "21:05", everywhere: the Clock, the Menu Bar, the Next Event, Rain Ahead ("Regen ab 21 Uhr"), the World Clock and the Sun.
-- Austria's holidays by their Austrian names: Christtag, Stefanitag, Staatsfeiertag, Mariä Empfängnis.
 - The greeting ("Guten Morgen, Anna"), the weather conditions, the Moon's phases, and the reasons a backup can't be imported.
 - City names found in Settings, which Open-Meteo gives in German ("Wien").
 
 The developer tools stay English: Dev Utilities, the GitHub Widget, Settings › GitHub and the Clipboard's Open in … buttons. They are for a developer, and their words (JSON, Base64, UUID, commits) are English anyway.
+
+Austria's holidays keep their Austrian names in both languages: Christtag, Stefanitag, Staatsfeiertag, Mariä Empfängnis. They are what the days are called here, so English shows them too.
 
 What the user writes (Notes, Todos, Clips, Countdowns, city names already chosen) stays as written.
 
@@ -25,7 +26,7 @@ What the user writes (Notes, Todos, Clips, Countdowns, city names already chosen
 
 1. As someone who reads German, I want to switch webOS to German in one place, so that everything on my Desktop is in my language.
 2. As someone who reads German, I want the choice kept for every new tab, so that I set it once.
-3. As someone in Austria, I want "Jänner", the 24-hour clock and the holidays by their Austrian names, so that webOS reads like everything else around me.
+3. As someone in Austria, I want "Jänner", the 24-hour clock and the holidays by their Austrian names (in English as well), so that webOS reads like everything else around me.
 4. As someone who reads only one of the two languages, I want the setting to name itself in both, so that I can find it either way.
 5. As a developer, I want webOS in English as before, so that nothing changes for me until I choose otherwise.
 

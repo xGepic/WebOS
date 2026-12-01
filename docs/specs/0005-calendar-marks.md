@@ -56,4 +56,4 @@ The 13 public holidays of Austria's Arbeitsruhegesetz: New Year's Day, Epiphany,
 
 - Other countries, a setting to choose one, and regional holidays.
 - Events other than Countdowns, and adding a Countdown from the Calendar.
-- Holiday names in German.
+- Holiday names in German. (Since [Spec 0030](0030-german.md), holidays carry their Austrian names in every language.)
