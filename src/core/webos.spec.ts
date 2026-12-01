@@ -212,7 +212,7 @@ describe('state document', () => {
       'system S@12,6',
       'moon S@15,6',
     ]);
-    expect(webos.desktop.hidden()).toEqual(['today', 'top-sites', 'new-tabs', 'github']);
+    expect(webos.desktop.hidden()).toEqual(['notes', 'today', 'top-sites', 'new-tabs', 'github']);
   });
 
   it('moves a v8 layout (ticket 11 to 14 builds) to the newest Stage layout once, keeping hidden Widgets hidden', async () => {
@@ -248,10 +248,10 @@ describe('state document', () => {
       'system S@12,6',
       'moon S@15,6',
     ]);
-    // Notes was hidden, but webOS no longer has a Notes Widget.
-    expect(webos.desktop.hidden()).toEqual(['today', 'top-sites', 'new-tabs', 'github']);
+    // Notes was hidden; its old entry goes at version 31, and the new Notes Widget starts hidden.
+    expect(webos.desktop.hidden()).toEqual(['notes', 'today', 'top-sites', 'new-tabs', 'github']);
     expect(webos.todos.open().map((todo) => todo.text)).toEqual(['Ship it']);
-    expect(await storage.read()).toMatchObject({ schemaVersion: 30, weather: { city: null, report: null } });
+    expect(await storage.read()).toMatchObject({ schemaVersion: 31, weather: { city: null, report: null } });
 
     // Once only: a layout changed after the migration stays as it is in the next tab.
     await webos.desktop.resize('clock', 'S');
@@ -291,7 +291,7 @@ describe('state document', () => {
       'system S@12,6',
       'moon S@15,6',
     ]);
-    expect(webos.desktop.hidden()).toEqual(['todos', 'today', 'top-sites', 'new-tabs', 'github']);
+    expect(webos.desktop.hidden()).toEqual(['todos', 'notes', 'today', 'top-sites', 'new-tabs', 'github']);
     expect(webos.weather.city()).toBeNull();
   });
 
@@ -331,13 +331,13 @@ describe('state document', () => {
       'system S@12,6',
       'moon S@15,6',
     ]);
-    // Notes was hidden too, but webOS no longer has a Notes Widget.
-    expect(webos.desktop.hidden()).toEqual(['weather', 'today', 'top-sites', 'new-tabs', 'github']);
+    // Notes was hidden too; its old entry goes at version 31, and the new Notes Widget starts hidden.
+    expect(webos.desktop.hidden()).toEqual(['notes', 'weather', 'today', 'top-sites', 'new-tabs', 'github']);
     expect(webos.weather.city()).toEqual(vienna);
     expect(webos.todos.open().map((todo) => todo.text)).toEqual(['Ship it']);
     expect(webos.countdowns.list()).toEqual([]);
     expect(webos.worldClock.view()).toEqual([]);
-    expect(await storage.read()).toMatchObject({ schemaVersion: 30 });
+    expect(await storage.read()).toMatchObject({ schemaVersion: 31 });
     // The old GitHub Widget went at version 15, with its token and graph; the new one starts without a token.
     expect(await storage.read()).toMatchObject({ github: { token: '', commits: null } });
   });
@@ -388,7 +388,7 @@ describe('state document', () => {
       'moon S@15,6',
     ]);
     // Calendar was hidden by the user; the newer Widgets were hidden only for lack of room.
-    expect(webos.desktop.hidden()).toEqual(['calendar', 'today', 'top-sites', 'new-tabs', 'github']);
+    expect(webos.desktop.hidden()).toEqual(['notes', 'calendar', 'today', 'top-sites', 'new-tabs', 'github']);
     expect(webos.countdowns.list().map((countdown) => countdown.title)).toEqual(['Race']);
     // The old token went at version 15 and doesn't come back with the new GitHub Widget.
     expect(webos.github.hasToken()).toBe(false);
@@ -413,7 +413,7 @@ describe('state document', () => {
 
     expect(webos.clips.list()).toEqual([]);
     expect(webos.todos.open().map((todo) => todo.text)).toEqual(['Ship it']);
-    expect(await storage.read()).toMatchObject({ schemaVersion: 30, profile: { name: 'Stefan' }, clips: [] });
+    expect(await storage.read()).toMatchObject({ schemaVersion: 31, profile: { name: 'Stefan' }, clips: [] });
   });
 
   it('loads a v18 document from a pre-release build, dropping its holiday country and keeping everything else', async () => {
@@ -436,7 +436,7 @@ describe('state document', () => {
 
     expect(webos.clips.list().map((listed) => listed.text)).toEqual(['curl localhost']);
     const stored = await storage.read();
-    expect(stored).toMatchObject({ schemaVersion: 30, profile: { name: 'Stefan' } });
+    expect(stored).toMatchObject({ schemaVersion: 31, profile: { name: 'Stefan' } });
     expect(stored).not.toHaveProperty('calendar');
   });
 
@@ -460,9 +460,9 @@ describe('state document', () => {
     expect(webos.countdowns.list().map((countdown) => countdown.title)).toEqual(['Release']);
     expect(webos.appleCalendar.status()).toEqual({ connected: false });
     const stored = await storage.read();
-    expect(stored).toMatchObject({ schemaVersion: 30, appleCalendar: { account: null, calendars: [], sync: null }, systemWidget: { hidden: [] } });
-    // Version 22 drops the Pinned Note with the Notes Widget.
-    expect(stored).not.toHaveProperty('pinnedNoteId');
+    expect(stored).toMatchObject({ schemaVersion: 31, appleCalendar: { account: null, calendars: [], sync: null }, systemWidget: { hidden: [] } });
+    // Version 22 dropped the Pinned Note with the Notes Widget; version 31 brings both back, none pinned.
+    expect(stored).toMatchObject({ pinnedNoteId: null });
   });
 
   /** A version 12 document with `layout`, the first build with the 21-column Stage. */
@@ -515,8 +515,8 @@ describe('state document', () => {
       'system S@12,6',
       'moon S@15,6',
     ]);
-    expect(webos.desktop.hidden()).toEqual(['sun', 'today', 'top-sites', 'new-tabs', 'github']);
-    expect(await storage.read()).toMatchObject({ schemaVersion: 30 });
+    expect(webos.desktop.hidden()).toEqual(['notes', 'sun', 'today', 'top-sites', 'new-tabs', 'github']);
+    expect(await storage.read()).toMatchObject({ schemaVersion: 31 });
   });
 
   it("keeps a v12 Desktop the user arranged, moving only what the wider Clock now covers, with Search under the Clock", async () => {

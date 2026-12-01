@@ -70,9 +70,13 @@ export interface StateDocument {
   };
   /** Whether Dev Utilities, the GitHub Widget and the rest of the developer tools are shown, as chosen in Settings. */
   developerTools: boolean;
+  /** Whether the Clipboard App is in the Dock, as chosen in Settings. Hiding it keeps the Clips. */
+  clipboardShown: boolean;
+  /** The Note the Notes Widget shows, or null for the most recently edited one. It may since have been deleted. */
+  pinnedNoteId: string | null;
 }
 
-const SCHEMA_VERSION = 30;
+const SCHEMA_VERSION = 31;
 
 type Migration = (document: Record<string, unknown>) => Record<string, unknown>;
 
@@ -276,6 +280,18 @@ const migrations: Record<number, Migration> = {
   }),
   // Developer tools: shown, as they always were.
   29: (document) => ({ ...document, schemaVersion: 30, developerTools: true }),
+  // The Notes Widget is back, showing the Pinned Note: none pinned yet. A layout entry left from the
+  // old one (versions 8 to 21) goes, so it starts hidden like any Widget a saved layout doesn't
+  // mention. The Clipboard stays in the Dock.
+  30: (document) => ({
+    ...document,
+    schemaVersion: 31,
+    layout: (Array.isArray(document['layout']) ? document['layout'] : []).filter(
+      (entry) => !(isRecord(entry) && entry['widget'] === 'notes'),
+    ),
+    clipboardShown: true,
+    pinnedNoteId: null,
+  }),
 };
 
 /** The Widgets a document's saved layout has hidden. */
@@ -325,6 +341,8 @@ function freshDocument(): StateDocument {
     clockFace: DEFAULT_CLOCK_FACE,
     github: { token: '', commits: null },
     developerTools: true,
+    clipboardShown: true,
+    pinnedNoteId: null,
   };
 }
 
@@ -388,7 +406,9 @@ function assertCurrentShape(
     !isRecord(github) ||
     typeof github['token'] !== 'string' ||
     !(github['commits'] === null || isRecord(github['commits'])) ||
-    typeof document['developerTools'] !== 'boolean'
+    typeof document['developerTools'] !== 'boolean' ||
+    typeof document['clipboardShown'] !== 'boolean' ||
+    !(document['pinnedNoteId'] === null || typeof document['pinnedNoteId'] === 'string')
   ) {
     throw new StateDocumentError(`${subject} is damaged: part of it is missing.`);
   }

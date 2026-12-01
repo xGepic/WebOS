@@ -3,6 +3,7 @@ import { WebOSCore } from '../../webos-core';
 import { AmbientSettings } from './ambient-settings';
 import { AppleCalendarSettings } from './apple-calendar-settings';
 import { BackupSettings } from './backup-settings';
+import { ClipboardSettings } from './clipboard-settings';
 import { DeveloperToolsSettings } from './developer-tools-settings';
 import { GitHubSettings } from './github-settings';
 import { ProfileSettings } from './profile-settings';
@@ -19,6 +20,7 @@ import { WeatherSettings } from './weather-settings';
     AmbientSettings,
     WeatherSettings,
     AppleCalendarSettings,
+    ClipboardSettings,
     DeveloperToolsSettings,
     GitHubSettings,
     SystemSettings,
@@ -31,6 +33,7 @@ import { WeatherSettings } from './weather-settings';
     <webos-ambient-settings />
     <webos-weather-settings />
     <webos-apple-calendar-settings />
+    <webos-clipboard-settings />
     <webos-developer-tools-settings />
     @if (webos.developerTools()) {
       <webos-github-settings />

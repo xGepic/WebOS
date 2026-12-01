@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import type { ListedNote } from '../../../core';
 import { WebOSCore } from '../../webos-core';
+import { PinIcon } from '../clipboard/pin-icon';
 import { MarkdownPreview } from './markdown-preview';
 
 /** How long typing pauses before the Note is saved. */
@@ -29,11 +30,12 @@ interface PendingEdit {
 /**
  * The Notes App: a sidebar of Notes, most recently edited first; a Markdown
  * editor that saves as you type; and a live, sanitised preview beside it.
- * It opens from the Dock.
+ * It opens from the Dock, or from the Notes Widget on the Note it shows.
+ * Pinning a Note puts it on the Notes Widget.
  */
 @Component({
   selector: 'webos-notes-app',
-  imports: [MarkdownPreview],
+  imports: [MarkdownPreview, PinIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:pagehide)': 'saveNow()', '(document:visibilitychange)': 'saveNow()' },
   template: `
@@ -48,7 +50,12 @@ interface PendingEdit {
               [attr.aria-current]="note.id === selected()?.id ? 'true' : null"
               (click)="select(note)"
             >
-              <span class="title">{{ note.title }}</span>
+              <span class="title">
+                @if (note.pinned) {
+                  <webos-pin-icon /><span class="visually-hidden">Pinned, </span>
+                }
+                {{ note.title }}
+              </span>
               <span class="edited">{{ note.edited }}</span>
             </button>
           </li>
@@ -65,6 +72,16 @@ interface PendingEdit {
         </div>
       } @else {
         <div class="toolbar">
+          <button
+            type="button"
+            class="button"
+            [attr.aria-pressed]="note.pinned"
+            [title]="note.pinned ? 'Unpin: the Notes Widget shows the most recently edited Note' : 'Pin: the Notes Widget shows this Note'"
+            (click)="setPinned(note, !note.pinned)"
+          >
+            <webos-pin-icon />
+            {{ note.pinned ? 'Unpin' : 'Pin to Widget' }}
+          </button>
           <button type="button" class="button danger" (click)="askToDelete(note)">Delete</button>
         </div>
       }
@@ -143,6 +160,15 @@ interface PendingEdit {
       font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .title webos-pin-icon {
+      margin-right: 0.3em;
+      color: var(--accent);
+      vertical-align: -0.05em;
+    }
+    .toolbar webos-pin-icon {
+      margin-right: 0.35em;
+      vertical-align: -0.1em;
     }
     .edited {
       color: var(--text-secondary);
@@ -291,6 +317,11 @@ export class NotesApp {
   }
 
   /** Asks before deleting a Note with text in it. An empty Note goes straight away. */
+  /** Pins the Note to the Notes Widget, or unpins it. */
+  protected setPinned(note: ListedNote, pinned: boolean): void {
+    this.webos.send((core) => (pinned ? core.notes.pin(note.id) : core.notes.unpin()));
+  }
+
   protected askToDelete(note: ListedNote): void {
     if (this.draft().trim()) this.confirmingDelete.set(true);
     else this.remove(note);

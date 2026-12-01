@@ -196,3 +196,105 @@ describe('the selected Note with several tabs open', () => {
     expect(webos.notes.selected()?.title).toBe('Charlie');
   });
 });
+
+describe('the Notes Widget and the Pinned Note', () => {
+  it('shows nothing without Notes', async () => {
+    const webos = await webosAt();
+
+    expect(webos.notes.forWidget()).toBeUndefined();
+  });
+
+  it('shows the most recently edited Note while none is pinned', async () => {
+    const clock = createTestClock(start);
+    const webos = await webosAt(clock);
+    const shopping = await webos.notes.create('Shopping list');
+    clock.advance(60_000);
+    await webos.notes.create('Holiday ideas');
+    clock.advance(60_000);
+
+    expect(webos.notes.forWidget()?.title).toBe('Holiday ideas');
+    await webos.notes.edit(shopping, 'Shopping list\n- milk');
+    expect(webos.notes.forWidget()?.title).toBe('Shopping list');
+  });
+
+  it('shows the Pinned Note, however recently others were edited, and marks it in the list', async () => {
+    const clock = createTestClock(start);
+    const webos = await webosAt(clock);
+    const shopping = await webos.notes.create('Shopping list');
+    clock.advance(60_000);
+    await webos.notes.create('Holiday ideas');
+
+    await webos.notes.pin(shopping);
+
+    expect(webos.notes.forWidget()?.title).toBe('Shopping list');
+    expect(webos.notes.list().map((note) => [note.title, note.pinned])).toEqual([
+      ['Holiday ideas', false],
+      ['Shopping list', true],
+    ]);
+  });
+
+  it('pins one Note at a time', async () => {
+    const webos = await webosAt();
+    const a = await webos.notes.create('Alpha');
+    const b = await webos.notes.create('Bravo');
+
+    await webos.notes.pin(a);
+    await webos.notes.pin(b);
+
+    expect(webos.notes.list().filter((note) => note.pinned).map((note) => note.title)).toEqual(['Bravo']);
+  });
+
+  it('falls back to the most recently edited Note once unpinned, or once the Pinned Note is deleted', async () => {
+    const clock = createTestClock(start);
+    const webos = await webosAt(clock);
+    const shopping = await webos.notes.create('Shopping list');
+    clock.advance(60_000);
+    await webos.notes.create('Holiday ideas');
+
+    await webos.notes.pin(shopping);
+    await webos.notes.unpin();
+    expect(webos.notes.forWidget()?.title).toBe('Holiday ideas');
+
+    await webos.notes.pin(shopping);
+    await webos.notes.delete(shopping);
+    expect(webos.notes.forWidget()?.title).toBe('Holiday ideas');
+    expect(webos.notes.list().some((note) => note.pinned)).toBe(false);
+  });
+
+  it("doesn't pin a Note that doesn't exist", async () => {
+    const webos = await webosAt();
+    await webos.notes.create('Alpha');
+
+    await webos.notes.pin('no-such-note');
+
+    expect(webos.notes.list()[0].pinned).toBe(false);
+  });
+
+  it('keeps the Pinned Note for every new tab', async () => {
+    const storage = createMemoryStorage();
+    const webos = await webosAt(createTestClock(start), storage);
+    const a = await webos.notes.create('Alpha');
+    await webos.notes.create('Bravo');
+    await webos.notes.pin(a);
+
+    const nextTab = await webosAt(createTestClock(start), storage);
+
+    expect(nextTab.notes.forWidget()?.title).toBe('Alpha');
+  });
+
+  it("starts hidden on a Desktop from before it, with no Note pinned, dropping what the old Notes Widget left in the layout", async () => {
+    const storage = createMemoryStorage();
+    const webos = await webosAt(createTestClock(start), storage);
+    await webos.notes.create('Alpha');
+    const { pinnedNoteId: _, clipboardShown: __, ...v30 } = (await storage.read()) as Record<string, unknown> & { layout: unknown[] };
+    const oldEntry = { widget: 'notes', size: 'M', column: 0, row: 3, visible: true };
+
+    const migratedStorage = createMemoryStorage({ ...v30, schemaVersion: 30, layout: [...v30.layout, oldEntry] });
+    const migrated = await webosAt(createTestClock(start), migratedStorage);
+
+    expect(migrated.desktop.hidden()).toContain('notes');
+    expect(migrated.notes.forWidget()?.title).toBe('Alpha');
+    expect(migrated.notes.list()[0].pinned).toBe(false);
+    expect(await migratedStorage.read()).toMatchObject({ schemaVersion: 31, pinnedNoteId: null, clipboardShown: true });
+  });
+});

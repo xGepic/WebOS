@@ -12,6 +12,8 @@ export interface Note {
 
 /** A Note as the sidebar lists it. */
 export interface ListedNote extends Note {
+  /** Whether it is the Pinned Note, which the Notes Widget shows. */
+  pinned: boolean;
   /** Derived from the first line; see `titleOf`. */
   title: string;
   /** When it was last edited, e.g. "9:05 AM", "Yesterday" or "Nov 10". */
@@ -44,20 +46,20 @@ function titleOf(body: string): string {
 const mostRecentlyEditedFirst = (a: Note, b: Note) => b.editedAt - a.editedAt || b.createdAt - a.createdAt;
 
 /** The part of the state document that Notes are listed from. */
-type NotesState = Pick<StateDocument, 'notes'>;
+type NotesState = Pick<StateDocument, 'notes' | 'pinnedNoteId'>;
 
-function toListed(note: Note, now: Date): ListedNote {
-  return { ...note, title: titleOf(note.body), edited: formatWhen(new Date(note.editedAt), now) };
+function toListed(note: Note, state: NotesState, now: Date): ListedNote {
+  return { ...note, title: titleOf(note.body), edited: formatWhen(new Date(note.editedAt), now), pinned: note.id === state.pinnedNoteId };
 }
 
 export function listNotes(state: NotesState, now: Date): ListedNote[] {
-  return state.notes.map((note) => toListed(note, now)).sort(mostRecentlyEditedFirst);
+  return state.notes.map((note) => toListed(note, state, now)).sort(mostRecentlyEditedFirst);
 }
 
 /** The Note with `id`, as the sidebar lists it. */
 export function listedNote(state: NotesState, id: string | undefined, now: Date): ListedNote | undefined {
   const note = state.notes.find((candidate) => candidate.id === id);
-  return note && toListed(note, now);
+  return note && toListed(note, state, now);
 }
 
 export function createNote(notes: readonly Note[], note: Pick<Note, 'id' | 'body'>, now: number): Note[] {

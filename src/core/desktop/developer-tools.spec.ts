@@ -74,6 +74,32 @@ describe('developer tools', () => {
     const migrated = await setUp(createMemoryStorage({ ...v29, schemaVersion: 29 }));
 
     expect(migrated.webos.developerTools.shown()).toBe(true);
-    expect(await migrated.storage.read()).toMatchObject({ schemaVersion: 30, developerTools: true });
+    expect(await migrated.storage.read()).toMatchObject({ schemaVersion: 31, developerTools: true });
+  });
+});
+
+describe('the Clipboard App', () => {
+  it('is in the Dock until hidden, and hiding it keeps the Clips', async () => {
+    const { webos } = await setUp();
+    await webos.clips.save('Gate code 4711');
+    expect(webos.clipboardApp.shown()).toBe(true);
+
+    await webos.clipboardApp.setShown(false);
+
+    expect(docked(webos)).toEqual(['notes', 'dev-utilities', 'settings']);
+    expect(webos.clips.list().map((clip) => clip.text)).toEqual(['Gate code 4711']);
+
+    await webos.clipboardApp.setShown(true);
+    expect(docked(webos)).toEqual(['notes', 'clipboard', 'dev-utilities', 'settings']);
+  });
+
+  it('is hidden apart from the developer tools: with both off, the Dock holds Notes and Settings', async () => {
+    const { webos, storage } = await setUp();
+
+    await webos.clipboardApp.setShown(false);
+    await webos.developerTools.setShown(false);
+
+    expect(docked(webos)).toEqual(['notes', 'settings']);
+    expect((await setUp(storage)).webos.clipboardApp.shown()).toBe(false);
   });
 });

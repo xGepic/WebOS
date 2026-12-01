@@ -48,6 +48,15 @@ export interface OrganizerApi {
     selected(): notes.ListedNote | undefined;
     /** Selects a Note in this tab, and remembers it for the next time the Notes App opens in any tab. */
     select(id: string): Promise<void>;
+    /**
+     * The Note the Notes Widget shows: the Pinned Note, or, with none pinned
+     * or the pinned one deleted, the most recently edited. Undefined when there are no Notes.
+     */
+    forWidget(): notes.ListedNote | undefined;
+    /** Makes a Note the Pinned Note, in place of any other. */
+    pin(id: string): Promise<void>;
+    /** Pins no Note, so the Widget shows the most recently edited. */
+    unpin(): Promise<void>;
   };
 }
 
@@ -107,9 +116,23 @@ export function createOrganizer(store: Store): OrganizerApi {
         return id;
       },
       edit: (id, body) => commitNotes((list) => notes.editNote(list, id, body, clock.now().getTime())),
-      delete: (id) => commitNotes((list) => notes.deleteNote(list, id)),
+      delete: (id) =>
+        store.commit({
+          ...state(),
+          notes: notes.deleteNote(state().notes, id),
+          pinnedNoteId: state().pinnedNoteId === id ? null : state().pinnedNoteId,
+        }),
       selected: () => notes.listedNote(state(), shownNoteId, clock.now()),
       select: (id) => commitSelection(id),
+      forWidget: () => notes.listedNote(state(), notes.shownNoteId(state().notes, state().pinnedNoteId), clock.now()),
+      async pin(id) {
+        if (state().pinnedNoteId === id || !state().notes.some((note) => note.id === id)) return;
+        await store.commit({ ...state(), pinnedNoteId: id });
+      },
+      async unpin() {
+        if (state().pinnedNoteId === null) return;
+        await store.commit({ ...state(), pinnedNoteId: null });
+      },
     },
   };
 }

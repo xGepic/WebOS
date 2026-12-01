@@ -38,6 +38,7 @@ export class WebOSCore {
   readonly apps = this.read((core) => core.apps);
   readonly dockedApps = this.read((core) => core.dockedApps());
   readonly developerTools = this.read((core) => core.developerTools.shown());
+  readonly clipboardShown = this.read((core) => core.clipboardApp.shown());
   readonly grid = this.read((core) => core.desktop.grid);
   readonly widgets = this.read((core) => core.desktop.widgets);
   readonly layout = this.read((core) => core.desktop.layout());
@@ -48,6 +49,8 @@ export class WebOSCore {
   readonly completedTodos = this.read((core) => core.todos.completed());
   readonly notes = this.read((core) => core.notes.list());
   readonly selectedNote = this.read((core) => core.notes.selected());
+  /** The Note the Notes Widget shows: the Pinned Note, or the most recently edited. */
+  readonly widgetNote = this.read((core) => core.notes.forWidget());
   readonly clips = this.read((core) => core.clips.list());
   readonly devUtilitiesTab = this.read((core) => core.devUtilities.activeTab());
   /** The Dev Utilities conversions. They are pure, so views call them directly. */

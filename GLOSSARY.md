@@ -25,7 +25,7 @@ The thin bar across the top of the Desktop showing the webOS mark, which opens A
 _Avoid_: Top bar, header, status bar
 
 **Developer tools**:
-What only a developer wants: Dev Utilities, the GitHub Widget and Settings › GitHub, opening Clips in Dev Utilities, and the data format in About webOS. Shown until turned off in Settings, for someone who isn't a developer.
+What only a developer wants: Dev Utilities, the GitHub Widget and Settings › GitHub, opening Clips in Dev Utilities, and the data format in About webOS. Shown until turned off in Settings, for someone who isn't a developer. The Clipboard isn't one: it has its own setting, to hide it from the Dock.
 _Avoid_: Dev mode, advanced mode, expert settings
 
 **Edit Mode**:
@@ -57,6 +57,14 @@ _Avoid_: Program, tool, module
 **Note**:
 A Markdown document written in the Notes App.
 _Avoid_: Memo, page, document
+
+**Notes Widget**:
+The Widget that shows one Note, rendered from its Markdown: the Pinned Note, or with none pinned the most recently edited one. Clicking it opens that Note in the Notes App.
+_Avoid_: Note preview, sticky note, memo widget
+
+**Pinned Note**:
+The Note chosen with Pin to Widget in the Notes App for the Notes Widget to show. At most one Note is pinned; deleting it unpins it.
+_Avoid_: Favourite note, starred note, featured note
 
 **Todo**:
 A single item on the one flat to-do list. It is either open or completed.

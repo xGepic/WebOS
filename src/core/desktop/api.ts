@@ -7,7 +7,10 @@ import { wallpaperOf, wallpapers, type Wallpaper } from './wallpaper';
 export interface DesktopApi {
   /** Every App; those `docked` have a Dock icon, in this order. */
   readonly apps: typeof apps;
-  /** The Apps with a Dock icon, in Dock order: those `docked`, but no `developer` App while developer tools are off. */
+  /**
+   * The Apps with a Dock icon, in Dock order: those `docked`, but no `developer` App while developer
+   * tools are off, and no Clipboard while it is hidden.
+   */
   dockedApps(): readonly (typeof apps)[number][];
   /**
    * Developer tools: Dev Utilities, the GitHub Widget and what goes with them.
@@ -16,6 +19,11 @@ export interface DesktopApi {
   readonly developerTools: {
     shown(): boolean;
     /** Turning them off also hides the developer Widgets; turning them on again doesn't show them, Edit Mode can. */
+    setShown(shown: boolean): Promise<void>;
+  };
+  /** Whether the Clipboard App is in the Dock. In it until hidden in Settings; hiding it keeps the Clips. */
+  readonly clipboardApp: {
+    shown(): boolean;
     setShown(shown: boolean): Promise<void>;
   };
   readonly desktop: {
@@ -104,7 +112,14 @@ export function createDesktop(store: Store): DesktopApi {
 
   return {
     apps,
-    dockedApps: () => apps.filter((app) => app.docked && offered(app)),
+    dockedApps: () => apps.filter((app) => app.docked && offered(app) && (app.id !== 'clipboard' || store.state().clipboardShown)),
+    clipboardApp: {
+      shown: () => store.state().clipboardShown,
+      async setShown(shown) {
+        if (store.state().clipboardShown === shown) return;
+        await store.commit({ ...store.state(), clipboardShown: shown });
+      },
+    },
     developerTools: {
       shown: developerToolsShown,
       async setShown(shown) {

@@ -42,6 +42,15 @@ export const widgets = {
       L: { columns: 4, rows: 6 },
     },
   },
+  // The Pinned Note, or the most recently edited one, in Markdown. Recent's sizes, to stack with it.
+  notes: {
+    name: 'Notes',
+    sizes: {
+      S: { columns: 3, rows: 3 },
+      M: { columns: 3, rows: 5 },
+      L: { columns: 6, rows: 5 },
+    },
+  },
   weather: {
     name: 'Weather',
     sizes: {
@@ -200,8 +209,8 @@ export interface LayoutEntry extends Placement {
  * one-column gap on either side of them; Top Sites under the Search Widget;
  * beneath it Today and Todos, then a Countdown, System and Moon side by side
  * along the bottom, and Recent with New Tabs beside it. Every Widget is
- * visible but GitHub, which needs a token first and isn't listed, so it is
- * added hidden for Edit Mode to show. The space beside Todos and either side
+ * visible but GitHub, which needs a token first, and Notes, which needs a
+ * Note; neither is listed, so each is added hidden for Edit Mode to show. The space beside Todos and either side
  * of Top Sites is free, so Edit Mode has room to move things.
  */
 export const defaultLayout: readonly LayoutEntry[] = [

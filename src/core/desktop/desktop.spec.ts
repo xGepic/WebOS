@@ -17,10 +17,10 @@ describe('default Desktop layout', () => {
     expect(all).toEqual(Object.keys(desktop.widgets).sort());
   });
 
-  it('shows every Widget at once but GitHub, which needs a token first', async () => {
+  it('shows every Widget at once but Notes, which needs a Note, and GitHub, which needs a token first', async () => {
     const { desktop } = await freshWebOS();
 
-    expect(desktop.hidden()).toEqual(['github']);
+    expect(desktop.hidden()).toEqual(['notes', 'github']);
   });
 });
 
