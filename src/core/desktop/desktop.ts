@@ -16,6 +16,8 @@ export interface Span {
 export interface WidgetDefinition {
   name: string;
   sizes: Record<WidgetSize, Span>;
+  /** A Widget only a developer wants: hidden, and not offered in Edit Mode, while developer tools are off. */
+  developer?: true;
 }
 
 /** Every Widget webOS has. At most one of each is on the Desktop. */
@@ -135,6 +137,7 @@ export const widgets = {
   // Commits this month and last month, side by side. The Countdown's sizes.
   github: {
     name: 'GitHub',
+    developer: true,
     sizes: {
       S: { columns: 3, rows: 2 },
       M: { columns: 3, rows: 3 },

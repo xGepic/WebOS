@@ -19,6 +19,7 @@ function everything(webos: WebOS) {
     hidden: webos.desktop.hidden(),
     devUtilitiesTab: webos.devUtilities.activeTab(),
     clips: webos.clips.list(),
+    developerTools: webos.developerTools.shown(),
   };
 }
 
@@ -37,6 +38,7 @@ async function webosWithData() {
   await webos.clips.save('curl localhost:4200');
   await webos.clips.save('{"id": 42}');
   await webos.clips.setPinned(webos.clips.list()[0].id, true);
+  await webos.developerTools.setShown(false);
   return webos;
 }
 
@@ -150,9 +152,9 @@ describe('Backup', () => {
     const before = everything(webos);
     const stored = await storage.read();
 
-    const result = webos.backup.import(backupWith({ schemaVersion: 30 }));
+    const result = webos.backup.import(backupWith({ schemaVersion: 31 }));
 
-    await expect(result).rejects.toThrow('This file comes from a newer webOS (schema version 30, this build knows 29).');
+    await expect(result).rejects.toThrow('This file comes from a newer webOS (schema version 31, this build knows 30).');
     expect(everything(webos)).toEqual(before);
     expect(await storage.read()).toEqual(stored);
   });

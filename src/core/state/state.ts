@@ -68,9 +68,11 @@ export interface StateDocument {
     /** The last commit counts fetched with it. A cache: backups leave it out. */
     commits: GitHubCommits | null;
   };
+  /** Whether Dev Utilities, the GitHub Widget and the rest of the developer tools are shown, as chosen in Settings. */
+  developerTools: boolean;
 }
 
-const SCHEMA_VERSION = 29;
+const SCHEMA_VERSION = 30;
 
 type Migration = (document: Record<string, unknown>) => Record<string, unknown>;
 
@@ -272,6 +274,8 @@ const migrations: Record<number, Migration> = {
     ),
     github: { token: '', commits: null },
   }),
+  // Developer tools: shown, as they always were.
+  29: (document) => ({ ...document, schemaVersion: 30, developerTools: true }),
 };
 
 /** The Widgets a document's saved layout has hidden. */
@@ -320,6 +324,7 @@ function freshDocument(): StateDocument {
     ambientAfter: DEFAULT_AMBIENT_AFTER,
     clockFace: DEFAULT_CLOCK_FACE,
     github: { token: '', commits: null },
+    developerTools: true,
   };
 }
 
@@ -382,7 +387,8 @@ function assertCurrentShape(
     typeof document['clockFace'] !== 'string' ||
     !isRecord(github) ||
     typeof github['token'] !== 'string' ||
-    !(github['commits'] === null || isRecord(github['commits']))
+    !(github['commits'] === null || isRecord(github['commits'])) ||
+    typeof document['developerTools'] !== 'boolean'
   ) {
     throw new StateDocumentError(`${subject} is damaged: part of it is missing.`);
   }

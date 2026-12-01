@@ -24,6 +24,10 @@ _Avoid_: Modal, dialog, panel
 The thin bar across the top of the Desktop showing the webOS mark, which opens About webOS, the open App's name, the Next Event and the time, which starts Ambient mode.
 _Avoid_: Top bar, header, status bar
 
+**Developer tools**:
+What only a developer wants: Dev Utilities, the GitHub Widget and Settings › GitHub, opening Clips in Dev Utilities, and the data format in About webOS. Shown until turned off in Settings, for someone who isn't a developer.
+_Avoid_: Dev mode, advanced mode, expert settings
+
 **Edit Mode**:
 The Desktop state in which Widgets can be moved, resized, stacked and added or removed on the snap grid. A Widget added starts at size S.
 _Avoid_: Jiggle mode, customize mode, layout mode

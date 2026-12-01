@@ -98,7 +98,7 @@ const PASTE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'C
               </span>
             </button>
             <div class="actions">
-              @if (clip.kind; as kind) {
+              @if (webos.developerTools() && clip.kind; as kind) {
                 <button type="button" class="button" (click)="openIn(clip, kind)">
                   Open in {{ openInName[kind] }}
                 </button>
@@ -288,7 +288,7 @@ const PASTE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'C
   `,
 })
 export class ClipboardApp {
-  private readonly webos = inject(WebOSCore);
+  protected readonly webos = inject(WebOSCore);
   private readonly window = inject(WindowState);
   private readonly toasts = inject(Toasts);
   private readonly handoff = inject(DevUtilitiesHandoff);

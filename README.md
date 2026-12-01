@@ -31,6 +31,7 @@ A personal Brave extension that replaces the new tab with a Desktop that looks a
 | [0025](docs/specs/0025-rain-ahead.md) | Rain Ahead on the Weather Widget: when rain or snow starts or stops in the next 12 hours |
 | [0026](docs/specs/0026-analog-clock.md) | The analog Clock: clicking the Clock Widget's time turns it into a dial, and back |
 | [0027](docs/specs/0027-github-commits.md) | The GitHub Widget, smaller: commits this month and last month over all repositories |
+| [0028](docs/specs/0028-developer-tools-setting.md) | Developer tools can be turned off in Settings, for someone who isn't a developer |
 
 See also the [GLOSSARY](GLOSSARY.md) and [ADR-0001](docs/adr/0001-angular-over-react.md).
 

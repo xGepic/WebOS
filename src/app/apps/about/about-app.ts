@@ -32,10 +32,12 @@ import { saveBackup } from '../settings/save-backup';
           <dt>Storage used</dt>
           <dd>{{ about.storage }}</dd>
         </div>
-        <div>
-          <dt>Data format</dt>
-          <dd>Schema {{ about.schemaVersion }}</dd>
-        </div>
+        @if (webos.developerTools()) {
+          <div>
+            <dt>Data format</dt>
+            <dd>Schema {{ about.schemaVersion }}</dd>
+          </div>
+        }
         <div>
           <dt>Last backup</dt>
           <dd [class.due]="about.backupDue">{{ about.lastBackup }}</dd>

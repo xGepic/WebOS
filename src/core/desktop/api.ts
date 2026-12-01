@@ -7,6 +7,17 @@ import { wallpaperOf, wallpapers, type Wallpaper } from './wallpaper';
 export interface DesktopApi {
   /** Every App; those `docked` have a Dock icon, in this order. */
   readonly apps: typeof apps;
+  /** The Apps with a Dock icon, in Dock order: those `docked`, but no `developer` App while developer tools are off. */
+  dockedApps(): readonly (typeof apps)[number][];
+  /**
+   * Developer tools: Dev Utilities, the GitHub Widget and what goes with them.
+   * On until turned off in Settings, for someone who isn't a developer.
+   */
+  readonly developerTools: {
+    shown(): boolean;
+    /** Turning them off also hides the developer Widgets; turning them on again doesn't show them, Edit Mode can. */
+    setShown(shown: boolean): Promise<void>;
+  };
   readonly desktop: {
     /** The snap grid, in cells. */
     readonly grid: typeof desktop.grid;
@@ -14,7 +25,10 @@ export interface DesktopApi {
     readonly widgets: typeof desktop.widgets;
     /** The visible Widgets and stacks and where they sit, in reading order. */
     layout(): readonly desktop.PlacedWidget[];
-    /** The hidden Widgets, in catalog order; Edit Mode offers to show them. Stacked Widgets aren't hidden. */
+    /**
+     * The hidden Widgets, in catalog order; Edit Mode offers to show them. Stacked Widgets aren't
+     * hidden. Developer Widgets aren't offered while developer tools are off.
+     */
     hidden(): readonly desktop.WidgetId[];
     /**
      * Moves a Widget so its top-left cell is `column`, `row`, kept on the grid.
@@ -33,7 +47,8 @@ export interface DesktopApi {
     hide(widget: desktop.WidgetId): Promise<void>;
     /**
      * Shows a hidden Widget at size S, where it was or at the next free position.
-     * Resolves to whether it is shown: with no room for it, it stays hidden.
+     * Resolves to whether it is shown: with no room for it, or for a developer Widget while
+     * developer tools are off, it stays hidden.
      */
     show(widget: desktop.WidgetId): Promise<boolean>;
     /**
@@ -83,20 +98,34 @@ export function createDesktop(store: Store): DesktopApi {
     return true;
   };
 
+  const developerToolsShown = () => store.state().developerTools;
+  /** Whether an App or Widget is offered: any but a developer one while developer tools are off. */
+  const offered = (item: object) => !('developer' in item) || developerToolsShown();
+
   return {
     apps,
+    dockedApps: () => apps.filter((app) => app.docked && offered(app)),
+    developerTools: {
+      shown: developerToolsShown,
+      async setShown(shown) {
+        if (developerToolsShown() === shown) return;
+        const developerWidgets = (Object.keys(desktop.widgets) as desktop.WidgetId[]).filter((widget) => 'developer' in desktop.widgets[widget]);
+        const layout = shown ? store.state().layout : developerWidgets.reduce((entries, widget) => desktop.hideWidget(entries, widget), store.state().layout);
+        await store.commit({ ...store.state(), developerTools: shown, layout: [...layout] });
+      },
+    },
     desktop: {
       grid: desktop.grid,
       widgets: desktop.widgets,
       layout: () => desktop.placedWidgets(store.state().layout),
-      hidden: () => desktop.hiddenWidgets(store.state().layout),
+      hidden: () => desktop.hiddenWidgets(store.state().layout).filter((widget) => offered(desktop.widgets[widget])),
       fitOnGrid: desktop.fitOnGrid,
       move: (widget, column, row) => commitLayout((entries) => desktop.moveWidget(entries, widget, column, row)),
       resize: (widget, size) => commitLayout((entries) => desktop.resizeWidget(entries, widget, size)),
       hide: async (widget) => {
         await commitLayout((entries) => desktop.hideWidget(entries, widget));
       },
-      show: (widget) => commitLayout((entries) => desktop.showWidget(entries, widget)),
+      show: (widget) => commitLayout((entries) => (offered(desktop.widgets[widget]) ? desktop.showWidget(entries, widget) : undefined)),
       stack: (widget, onto) => commitLayout((entries) => desktop.stackWidget(entries, widget, onto)),
       canStack: (widget, onto) => desktop.stackWidget(store.state().layout, widget, onto) !== undefined,
       unstack: (widget) => commitLayout((entries) => desktop.unstackWidget(entries, widget)),

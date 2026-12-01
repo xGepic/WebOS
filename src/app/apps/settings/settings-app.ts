@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { WebOSCore } from '../../webos-core';
 import { AmbientSettings } from './ambient-settings';
 import { AppleCalendarSettings } from './apple-calendar-settings';
 import { BackupSettings } from './backup-settings';
+import { DeveloperToolsSettings } from './developer-tools-settings';
 import { GitHubSettings } from './github-settings';
 import { ProfileSettings } from './profile-settings';
 import { SystemSettings } from './system-settings';
 import { WallpaperSettings } from './wallpaper-settings';
 import { WeatherSettings } from './weather-settings';
 
-/** The Settings App: one place to configure webOS, one section per topic. */
+/** The Settings App: one place to configure webOS, one section per topic. GitHub's only while developer tools are shown. */
 @Component({
   selector: 'webos-settings-app',
   imports: [
@@ -17,6 +19,7 @@ import { WeatherSettings } from './weather-settings';
     AmbientSettings,
     WeatherSettings,
     AppleCalendarSettings,
+    DeveloperToolsSettings,
     GitHubSettings,
     SystemSettings,
     BackupSettings,
@@ -28,7 +31,10 @@ import { WeatherSettings } from './weather-settings';
     <webos-ambient-settings />
     <webos-weather-settings />
     <webos-apple-calendar-settings />
-    <webos-github-settings />
+    <webos-developer-tools-settings />
+    @if (webos.developerTools()) {
+      <webos-github-settings />
+    }
     <webos-system-settings />
     <webos-backup-settings />
   `,
@@ -41,4 +47,6 @@ import { WeatherSettings } from './weather-settings';
     }
   `,
 })
-export class SettingsApp {}
+export class SettingsApp {
+  protected readonly webos = inject(WebOSCore);
+}

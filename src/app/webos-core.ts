@@ -36,6 +36,8 @@ export class WebOSCore {
   readonly startupError = signal<string | undefined>(undefined);
 
   readonly apps = this.read((core) => core.apps);
+  readonly dockedApps = this.read((core) => core.dockedApps());
+  readonly developerTools = this.read((core) => core.developerTools.shown());
   readonly grid = this.read((core) => core.desktop.grid);
   readonly widgets = this.read((core) => core.desktop.widgets);
   readonly layout = this.read((core) => core.desktop.layout());

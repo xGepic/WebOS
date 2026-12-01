@@ -21,7 +21,7 @@ const MAGNIFICATION_RANGE = 150;
 
 /**
  * The Dock along the bottom: an icon for each docked App (Notes, Clipboard,
- * Dev Utilities and Settings). Countdowns and World Clock have none here,
+ * Dev Utilities and Settings; Dev Utilities only while developer tools are shown). Countdowns and World Clock have none here,
  * because their Widgets open them.
  *
  * Icons magnify on a spring as the pointer moves along the Dock; under
@@ -149,9 +149,7 @@ export class Dock {
   protected readonly editor = inject(DesktopEditor);
   /** The App icons, in Dock order. */
   private readonly icons = viewChildren<ElementRef<HTMLButtonElement>>('appIcon');
-  protected readonly dockedApps = computed(() =>
-    (this.webos.apps() ?? []).filter((app) => app.docked),
-  );
+  protected readonly dockedApps = computed(() => this.webos.dockedApps() ?? []);
   private readonly done = viewChild<ElementRef<HTMLButtonElement>>('done');
 
   constructor() {
