@@ -295,6 +295,6 @@ describe('the Notes Widget and the Pinned Note', () => {
     expect(migrated.desktop.hidden()).toContain('notes');
     expect(migrated.notes.forWidget()?.title).toBe('Alpha');
     expect(migrated.notes.list()[0].pinned).toBe(false);
-    expect(await migratedStorage.read()).toMatchObject({ schemaVersion: 31, pinnedNoteId: null, clipboardShown: true });
+    expect(await migratedStorage.read()).toMatchObject({ schemaVersion: 32, pinnedNoteId: null, clipboardShown: true });
   });
 });

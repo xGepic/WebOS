@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject } from '@angular/core';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WindowState } from '../window/window-state';
 
@@ -17,14 +18,14 @@ import { WindowState } from '../window/window-state';
     @if (webos.worldClock(); as cities) {
       @if (cities.length) {
         <!-- A click anywhere opens the World Clock App; the list stays scrollable above the control. -->
-        <button type="button" class="widget-open" aria-label="Edit World Clock cities" (click)="window.open('world-clock')"></button>
+        <button type="button" class="widget-open" [attr.aria-label]="t().edit" (click)="window.open('world-clock')"></button>
         <ul class="widget-open-above" (click)="window.open('world-clock')">
           @for (city of cities; track city.id) {
             <li [class.night]="!city.daytime">
               <span class="place">
                 <span class="name">
                   {{ city.name }}
-                  @if (city.day !== 'Today') {
+                  @if (city.daysAway !== 0) {
                     <span class="day">{{ city.day }}</span>
                   }
                 </span>
@@ -36,8 +37,8 @@ import { WindowState } from '../window/window-state';
         </ul>
       } @else {
         <div class="widget-empty">
-          <p>See the time where your team is.</p>
-          <button type="button" class="button" (click)="window.open('world-clock')">Add cities</button>
+          <p>{{ t().empty }}</p>
+          <button type="button" class="button" (click)="window.open('world-clock')">{{ t().add }}</button>
         </div>
       }
     }
@@ -47,6 +48,10 @@ import { WindowState } from '../window/window-state';
 export class WorldClockWidget {
   protected readonly webos = inject(WebOSCore);
   protected readonly window = inject(WindowState);
+  protected readonly t = localized({
+    en: { edit: 'Edit World Clock cities', empty: 'See the time where your team is.', add: 'Add cities' },
+    de: { edit: 'Städte der Weltuhr bearbeiten', empty: 'Sieh, wie spät es dort ist, wo deine Leute sind.', add: 'Städte hinzufügen' },
+  });
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

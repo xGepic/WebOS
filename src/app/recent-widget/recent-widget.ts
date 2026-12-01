@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { SiteIcon } from './site-icon';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 
 /**
@@ -30,7 +31,7 @@ import { WebOSCore } from '../webos-core';
           }
         </ul>
       } @else {
-        <div class="widget-empty"><p>The pages you visit will show up here.</p></div>
+        <div class="widget-empty"><p>{{ t().empty }}</p></div>
       }
     }
   `,
@@ -38,6 +39,10 @@ import { WebOSCore } from '../webos-core';
 })
 export class RecentWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: { empty: 'The pages you visit will show up here.' },
+    de: { empty: 'Hier erscheinen die Seiten, die du besuchst.' },
+  });
 
   constructor() {
     this.refresh();

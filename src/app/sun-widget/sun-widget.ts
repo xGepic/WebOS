@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WindowState } from '../window/window-state';
 
@@ -19,8 +20,8 @@ const ARC = { left: 12, right: 188, horizon: 66, height: 54 };
     @if (webos.sun(); as sun) {
       @if (sun.status === 'no-city') {
         <div class="widget-empty">
-          <p>See sunrise and sunset for your city here.</p>
-          <button type="button" class="button" (click)="window.open('settings')">Choose a city</button>
+          <p>{{ t().noCity }}</p>
+          <button type="button" class="button" (click)="window.open('settings')">{{ t().chooseCity }}</button>
         </div>
       } @else if (sun.kind === 'day') {
         <div class="body">
@@ -33,10 +34,10 @@ const ARC = { left: 12, right: 188, horizon: 66, height: 54 };
             }
           </svg>
           <div class="times">
-            <p><span class="label">Sunrise</span> {{ sun.sunrise }}</p>
-            <p class="end"><span class="label">Sunset</span> {{ sun.sunset }}</p>
+            <p><span class="label">{{ t().sunrise }}</span> {{ sun.sunrise }}</p>
+            <p class="end"><span class="label">{{ t().sunset }}</span> {{ sun.sunset }}</p>
           </div>
-          <p class="length">{{ sun.dayLength }} of daylight in {{ sun.city }}</p>
+          <p class="length">{{ t().daylight(sun.dayLength, sun.city) }}</p>
           <p class="detail">{{ sun.change }}</p>
           @if (sun.next) {
             <p class="detail">{{ sun.next }}</p>
@@ -44,8 +45,8 @@ const ARC = { left: 12, right: 188, horizon: 66, height: 54 };
         </div>
       } @else {
         <div class="widget-empty">
-          <p class="polar">{{ sun.kind === 'polar-day' ? 'Polar day' : 'Polar night' }} in {{ sun.city }}</p>
-          <p>{{ sun.kind === 'polar-day' ? "The sun doesn't set today." : "The sun doesn't rise today." }}</p>
+          <p class="polar">{{ t()[sun.kind](sun.city) }}</p>
+          <p>{{ sun.kind === 'polar-day' ? t().noSunset : t().noSunrise }}</p>
         </div>
       }
     }
@@ -56,6 +57,30 @@ export class SunWidget {
   protected readonly webos = inject(WebOSCore);
   protected readonly window = inject(WindowState);
   protected readonly arc = ARC;
+  protected readonly t = localized({
+    en: {
+      noCity: 'See sunrise and sunset for your city here.',
+      chooseCity: 'Choose a city',
+      sunrise: 'Sunrise',
+      sunset: 'Sunset',
+      daylight: (length: string, city: string) => `${length} of daylight in ${city}`,
+      'polar-day': (city: string) => `Polar day in ${city}`,
+      'polar-night': (city: string) => `Polar night in ${city}`,
+      noSunset: "The sun doesn't set today.",
+      noSunrise: "The sun doesn't rise today.",
+    },
+    de: {
+      noCity: 'Hier siehst du Sonnenauf- und -untergang für deine Stadt.',
+      chooseCity: 'Stadt wählen',
+      sunrise: 'Aufgang',
+      sunset: 'Untergang',
+      daylight: (length, city) => `${length} Tageslicht in ${city}`,
+      'polar-day': (city) => `Polartag in ${city}`,
+      'polar-night': (city) => `Polarnacht in ${city}`,
+      noSunset: 'Die Sonne geht heute nicht unter.',
+      noSunrise: 'Die Sonne geht heute nicht auf.',
+    },
+  });
 
   /** Where the sun is on its arc, while it is up. */
   protected readonly position = computed(() => {

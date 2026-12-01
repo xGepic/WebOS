@@ -1,4 +1,5 @@
-import { DAY_MS, formatShortDate } from '../format';
+import { DAY_MS, formatInLocale, formatShortDate } from '../format';
+import { texts, type Language } from '../language';
 
 /** One day in the Calendar Widget's grid. */
 export interface CalendarDay {
@@ -65,7 +66,24 @@ export interface CalendarDayDetails {
   week: number;
 }
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+const text = texts({
+  en: {
+    weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as readonly string[],
+    today: 'today',
+    tomorrow: 'tomorrow',
+    yesterday: 'yesterday',
+    inDays: (days: number) => `in ${days} days`,
+    daysAgo: (days: number) => `${days} days ago`,
+  },
+  de: {
+    weekdays: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
+    today: 'heute',
+    tomorrow: 'morgen',
+    yesterday: 'gestern',
+    inDays: (days) => `in ${days} Tagen`,
+    daysAgo: (days) => `vor ${days} Tagen`,
+  },
+});
 /** Enough for any month: one that starts on a Sunday and has 31 days spans six weeks. */
 const WEEKS_SHOWN = 6;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -96,7 +114,7 @@ export function yearsShown(now: Date, offset = 0): number[] {
  * The month `offset` months from the one containing `now` (0 is the current
  * month, -1 the one before), in local time, with `marks` on its days.
  */
-export function monthView(now: Date, offset = 0, marks: DayMarks = NO_MARKS): CalendarMonth {
+export function monthView(now: Date, language: Language, offset = 0, marks: DayMarks = NO_MARKS): CalendarMonth {
   const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
   const year = first.getFullYear();
   const month = first.getMonth();
@@ -128,10 +146,10 @@ export function monthView(now: Date, offset = 0, marks: DayMarks = NO_MARKS): Ca
     weeks.push({ number: isoWeek(new Date(year, month, 1 - leading + week * 7)), days });
   }
   return {
-    month: first.toLocaleDateString('en-US', { month: 'long' }),
+    month: formatInLocale(first, language, { month: 'long' }),
     year,
     current: offset === 0,
-    weekdays: WEEKDAYS,
+    weekdays: text(language).weekdays,
     weeks,
   };
 }
@@ -147,28 +165,29 @@ export function parseIsoDate(date: string): Date | undefined {
 /** Whole calendar days from the day of `now` to `day` (negative if it is before), unaffected by daylight saving. */
 export const daysFrom = (now: Date, day: Date) => dayNumber(day) - dayNumber(now);
 
-/** Whole days from today in words: "today", "tomorrow", "yesterday", "in 18 days" or "3 days ago". */
-function relativeDay(days: number): string {
-  if (days === 0) return 'today';
-  if (days === 1) return 'tomorrow';
-  if (days === -1) return 'yesterday';
-  return days > 0 ? `in ${days} days` : `${-days} days ago`;
+/** Whole days from today in words: "today", "tomorrow", "yesterday", "in 18 days" or "3 days ago"; "heute", "in 18 Tagen" in German. */
+function relativeDay(days: number, language: Language): string {
+  const words = text(language);
+  if (days === 0) return words.today;
+  if (days === 1) return words.tomorrow;
+  if (days === -1) return words.yesterday;
+  return days > 0 ? words.inDays(days) : words.daysAgo(-days);
 }
 
 /** `relativeDay` as a label on its own line, with "Today", "Tomorrow" and "Yesterday" capitalized: "Tomorrow", "in 18 days". */
-export function relativeDayLabel(days: number): string {
-  const words = relativeDay(days);
+export function relativeDayLabel(days: number, language: Language): string {
+  const words = relativeDay(days, language);
   return Math.abs(days) <= 1 ? words.charAt(0).toUpperCase() + words.slice(1) : words;
 }
 
 /** A day as the line under the grid describes it, relative to `now`. Undefined for text that isn't a date. */
-export function describeDay(date: string, now: Date): CalendarDayDetails | undefined {
+export function describeDay(date: string, now: Date, language: Language): CalendarDayDetails | undefined {
   const day = parseIsoDate(date);
   if (!day) return undefined;
   return {
     date,
-    label: formatShortDate(day),
-    relative: relativeDay(daysFrom(now, day)),
+    label: formatShortDate(day, language),
+    relative: relativeDay(daysFrom(now, day), language),
     week: isoWeek(day),
   };
 }

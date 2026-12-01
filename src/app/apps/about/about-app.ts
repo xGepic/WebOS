@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { extensionVersion } from '../../../edges/extension-info';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 import { saveBackup } from '../settings/save-backup';
 
@@ -19,27 +20,27 @@ import { saveBackup } from '../settings/save-backup';
         <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5a2 6.25 0 0 0 0-12.5z" fill="currentColor" />
       </svg>
       <h3 class="name">webOS</h3>
-      <p class="version">{{ version ? 'Version ' + version : 'Development build' }}</p>
+      <p class="version">{{ version ? t().version(version) : t().development }}</p>
     </div>
 
     @if (webos.about(); as about) {
       <dl class="facts">
         <div>
-          <dt>Your data</dt>
+          <dt>{{ t().data }}</dt>
           <dd>{{ contents() }}</dd>
         </div>
         <div>
-          <dt>Storage used</dt>
+          <dt>{{ t().storage }}</dt>
           <dd>{{ about.storage }}</dd>
         </div>
         @if (webos.developerTools()) {
           <div>
-            <dt>Data format</dt>
-            <dd>Schema {{ about.schemaVersion }}</dd>
+            <dt>{{ t().format }}</dt>
+            <dd>{{ t().schema(about.schemaVersion) }}</dd>
           </div>
         }
         <div>
-          <dt>Last backup</dt>
+          <dt>{{ t().lastBackup }}</dt>
           <dd [class.due]="about.backupDue">{{ about.lastBackup }}</dd>
         </div>
       </dl>
@@ -47,14 +48,10 @@ import { saveBackup } from '../settings/save-backup';
       @if (about.backupDue) {
         <div class="nudge" role="status">
           <p>
-            @if (about.lastBackup === 'Never') {
-              You haven’t backed up webOS yet.
-            } @else {
-              Your last backup was {{ about.lastBackup }}.
-            }
-            Everything lives only in this browser, so export a copy now and then.
+            {{ about.backedUp ? t().lastWas(about.lastBackup) : t().never }}
+            {{ t().why }}
           </p>
-          <button type="button" class="button" (click)="exportBackup()">Export a backup</button>
+          <button type="button" class="button" (click)="exportBackup()">{{ t().export }}</button>
         </div>
       }
     }
@@ -128,16 +125,51 @@ import { saveBackup } from '../settings/save-backup';
 export class AboutApp {
   protected readonly webos = inject(WebOSCore);
   protected readonly version = extensionVersion();
+  protected readonly t = localized({
+    en: {
+      version: (version: string) => `Version ${version}`,
+      development: 'Development build',
+      data: 'Your data',
+      storage: 'Storage used',
+      format: 'Data format',
+      schema: (version: number) => `Schema ${version}`,
+      lastBackup: 'Last backup',
+      never: 'You haven’t backed up webOS yet.',
+      lastWas: (when: string) => `Your last backup was ${when}.`,
+      why: 'Everything lives only in this browser, so export a copy now and then.',
+      export: 'Export a backup',
+      /** Each thing kept, as one and as many. */
+      kinds: { notes: ['Note', 'Notes'], todos: ['Todo', 'Todos'], clips: ['Clip', 'Clips'], countdowns: ['Countdown', 'Countdowns'] } as Record<
+        'notes' | 'todos' | 'clips' | 'countdowns',
+        [string, string]
+      >,
+    },
+    de: {
+      version: (version) => `Version ${version}`,
+      development: 'Entwicklungsversion',
+      data: 'Deine Daten',
+      storage: 'Belegter Speicher',
+      format: 'Datenformat',
+      schema: (version) => `Schema ${version}`,
+      lastBackup: 'Letzte Sicherung',
+      never: 'Du hast webOS noch nie gesichert.',
+      lastWas: (when) => `Deine letzte Sicherung war ${when}.`,
+      why: 'Alles liegt nur in diesem Browser, also exportiere hin und wieder eine Kopie.',
+      export: 'Sicherung exportieren',
+      kinds: { notes: ['Notiz', 'Notizen'], todos: ['To-do', 'To-dos'], clips: ['Eintrag', 'Einträge'], countdowns: ['Countdown', 'Countdowns'] },
+    },
+  });
 
   /** What webOS keeps, counted: "4 Notes · 7 Todos · 12 Clips · 2 Countdowns". */
   protected readonly contents = computed(() => {
-    const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+    const kinds = this.t().kinds;
+    const count = (n: number, [one, many]: [string, string]) => `${n} ${n === 1 ? one : many}`;
     const todos = (this.webos.openTodos()?.length ?? 0) + (this.webos.completedTodos()?.length ?? 0);
     return [
-      count(this.webos.notes()?.length ?? 0, 'Note'),
-      count(todos, 'Todo'),
-      count(this.webos.clips()?.length ?? 0, 'Clip'),
-      count(this.webos.countdowns()?.length ?? 0, 'Countdown'),
+      count(this.webos.notes()?.length ?? 0, kinds.notes),
+      count(todos, kinds.todos),
+      count(this.webos.clips()?.length ?? 0, kinds.clips),
+      count(this.webos.countdowns()?.length ?? 0, kinds.countdowns),
     ].join(' · ');
   });
 

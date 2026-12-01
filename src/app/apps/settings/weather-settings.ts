@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { describeCity, type WeatherCity } from '../../../core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 import { CitySearch } from './city-search';
 
@@ -13,23 +14,20 @@ import { CitySearch } from './city-search';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="settings-weather">
-      <h3 id="settings-weather" class="section-heading">Weather</h3>
+      <h3 id="settings-weather" class="section-heading">{{ t().heading }}</h3>
       @if (webos.weatherCity(); as city) {
         <div class="current">
           <span>{{ describe(city) }}</span>
-          <button type="button" class="button" (click)="choose(null)">Remove</button>
+          <button type="button" class="button" (click)="choose(null)">{{ t().remove }}</button>
         </div>
       }
       <webos-city-search
         inputId="settings-city"
-        placeholder="e.g. Vienna"
-        [label]="webos.weatherCity() ? 'Change city' : 'Your city'"
+        [placeholder]="t().example"
+        [label]="webos.weatherCity() ? t().change : t().city"
         (chosen)="choose($event)"
       />
-      <p class="hint">
-        The Weather Widget shows it in °C, from Open-Meteo. Only the city's coordinates are sent. The Sun and Moon
-        Widgets use this city too; they are worked out on this machine.
-      </p>
+      <p class="hint">{{ t().hint }}</p>
     </section>
   `,
   styles: `
@@ -57,6 +55,28 @@ import { CitySearch } from './city-search';
 })
 export class WeatherSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      heading: 'Weather',
+      remove: 'Remove',
+      example: 'e.g. Vienna',
+      change: 'Change city',
+      city: 'Your city',
+      hint:
+        "The Weather Widget shows it in °C, from Open-Meteo. Only the city's coordinates are sent. " +
+        'The Sun and Moon Widgets use this city too; they are worked out on this machine.',
+    },
+    de: {
+      heading: 'Wetter',
+      remove: 'Entfernen',
+      example: 'z. B. Wien',
+      change: 'Stadt ändern',
+      city: 'Deine Stadt',
+      hint:
+        'Das Wetter-Widget zeigt es in °C, von Open-Meteo. Gesendet werden nur die Koordinaten der Stadt. ' +
+        'Die Widgets „Sonne“ und „Mond“ verwenden dieselbe Stadt; sie werden auf diesem Gerät berechnet.',
+    },
+  });
   protected readonly describe = describeCity;
 
   protected choose(city: WeatherCity | null): void {

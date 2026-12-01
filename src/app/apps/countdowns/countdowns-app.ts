@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import type { Countdown } from '../../../core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 
 /**
@@ -12,7 +13,7 @@ import { WebOSCore } from '../../webos-core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (webos.shownCountdowns()?.length) {
-      <ul class="list" aria-label="Countdowns">
+      <ul class="list" [attr.aria-label]="t().countdowns">
         @for (countdown of webos.shownCountdowns(); track countdown.id) {
           <li [class.editing]="editing() === countdown.id">
             <span class="what">
@@ -20,31 +21,31 @@ import { WebOSCore } from '../../webos-core';
               <span class="date">{{ countdown.label }}</span>
             </span>
             <span class="relative">{{ countdown.relative }}</span>
-            <button type="button" class="button" (click)="edit(countdown, title, date)">Edit</button>
-            <button type="button" class="button danger" (click)="remove(countdown)">Delete</button>
+            <button type="button" class="button" (click)="edit(countdown, title, date)">{{ t().edit }}</button>
+            <button type="button" class="button danger" (click)="remove(countdown)">{{ t().delete }}</button>
           </li>
         }
       </ul>
     } @else {
-      <p class="hint empty">No Countdowns yet. Add a race, a release or a holiday below.</p>
+      <p class="hint empty">{{ t().empty }}</p>
     }
 
     <form (submit)="save(title, date, $event)">
-      <h3 class="section-heading">{{ editing() ? 'Change Countdown' : 'New Countdown' }}</h3>
+      <h3 class="section-heading">{{ editing() ? t().change : t().new }}</h3>
       <div class="row">
         <label class="field">
-          <span>Title</span>
-          <input #title class="text-field" type="text" maxlength="80" placeholder="e.g. Vienna City Marathon" autocomplete="off" />
+          <span>{{ t().title }}</span>
+          <input #title class="text-field" type="text" maxlength="80" [placeholder]="t().example" autocomplete="off" />
         </label>
         <label class="field day">
-          <span>Day</span>
+          <span>{{ t().day }}</span>
           <input #date class="text-field" type="date" />
         </label>
       </div>
       <div class="actions">
-        <button type="submit" class="button">{{ editing() ? 'Save' : 'Add' }}</button>
+        <button type="submit" class="button">{{ editing() ? t().save : t().add }}</button>
         @if (editing()) {
-          <button type="button" class="button" (click)="cancel(title, date)">Cancel</button>
+          <button type="button" class="button" (click)="cancel(title, date)">{{ t().cancel }}</button>
         }
       </div>
       @if (message(); as message) {
@@ -52,10 +53,7 @@ import { WebOSCore } from '../../webos-core';
       }
     </form>
 
-    <p class="hint">
-      The Countdown Widget shows the days to go, soonest first. A Countdown is cleared once its day has passed, but one
-      you add with a day that has already passed counts up instead.
-    </p>
+    <p class="hint">{{ t().hint }}</p>
   `,
   styles: `
     :host {
@@ -141,6 +139,44 @@ import { WebOSCore } from '../../webos-core';
 })
 export class CountdownsApp {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      countdowns: 'Countdowns',
+      edit: 'Edit',
+      delete: 'Delete',
+      empty: 'No Countdowns yet. Add a race, a release or a holiday below.',
+      change: 'Change Countdown',
+      new: 'New Countdown',
+      title: 'Title',
+      example: 'e.g. Vienna City Marathon',
+      day: 'Day',
+      save: 'Save',
+      add: 'Add',
+      cancel: 'Cancel',
+      incomplete: 'Give it a title and a day.',
+      hint:
+        'The Countdown Widget shows the days to go, soonest first. A Countdown is cleared once its day has passed, ' +
+        'but one you add with a day that has already passed counts up instead.',
+    },
+    de: {
+      countdowns: 'Countdowns',
+      edit: 'Bearbeiten',
+      delete: 'Löschen',
+      empty: 'Noch keine Countdowns. Füge unten ein Rennen, einen Urlaub oder ein Fest hinzu.',
+      change: 'Countdown ändern',
+      new: 'Neuer Countdown',
+      title: 'Titel',
+      example: 'z. B. Sommerurlaub',
+      day: 'Tag',
+      save: 'Speichern',
+      add: 'Hinzufügen',
+      cancel: 'Abbrechen',
+      incomplete: 'Gib einen Titel und einen Tag an.',
+      hint:
+        'Das Countdown-Widget zeigt die verbleibenden Tage, den nächsten zuerst. Ein Countdown verschwindet, sobald sein Tag ' +
+        'vorbei ist. Einer, den du mit einem vergangenen Tag anlegst, zählt stattdessen hoch.',
+    },
+  });
   /** The Countdown the form is changing, if it is changing one rather than adding. */
   protected readonly editing = signal<string | undefined>(undefined);
   protected readonly message = signal<string | undefined>(undefined);
@@ -153,7 +189,7 @@ export class CountdownsApp {
       ? await this.webos.send((core) => core.countdowns.edit(id, input))
       : await this.webos.send((core) => core.countdowns.add(input));
     if (!saved) {
-      this.message.set('Give it a title and a day.');
+      this.message.set(this.t().incomplete);
       return;
     }
     this.cancel(title, date);

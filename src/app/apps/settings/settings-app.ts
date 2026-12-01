@@ -6,6 +6,7 @@ import { BackupSettings } from './backup-settings';
 import { ClipboardSettings } from './clipboard-settings';
 import { DeveloperToolsSettings } from './developer-tools-settings';
 import { GitHubSettings } from './github-settings';
+import { LanguageSettings } from './language-settings';
 import { ProfileSettings } from './profile-settings';
 import { SystemSettings } from './system-settings';
 import { WallpaperSettings } from './wallpaper-settings';
@@ -15,6 +16,7 @@ import { WeatherSettings } from './weather-settings';
 @Component({
   selector: 'webos-settings-app',
   imports: [
+    LanguageSettings,
     ProfileSettings,
     WallpaperSettings,
     AmbientSettings,
@@ -28,6 +30,7 @@ import { WeatherSettings } from './weather-settings';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    <webos-language-settings />
     <webos-profile-settings />
     <webos-wallpaper-settings />
     <webos-ambient-settings />

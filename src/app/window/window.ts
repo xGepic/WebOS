@@ -20,6 +20,7 @@ import { DevUtilitiesApp } from '../apps/dev-utilities/dev-utilities-app';
 import { NotesApp } from '../apps/notes/notes-app';
 import { SettingsApp } from '../apps/settings/settings-app';
 import { WorldClockApp } from '../apps/world-clock/world-clock-app';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WindowState } from './window-state';
 
@@ -48,7 +49,7 @@ interface WindowElements {
       <section #frame class="frame material material-raised" role="dialog" aria-labelledby="window-title" tabindex="-1">
         <header>
           <h2 id="window-title">{{ webos.appName(app) }}</h2>
-          <button type="button" class="close" aria-label="Close" (click)="close()">
+          <button type="button" class="close" [attr.aria-label]="t().close" (click)="close()">
             <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true">
               <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
             </svg>
@@ -148,6 +149,7 @@ interface WindowElements {
 export class AppWindow {
   protected readonly webos = inject(WebOSCore);
   private readonly state = inject(WindowState);
+  protected readonly t = localized({ en: { close: 'Close' }, de: { close: 'Schließen' } });
   private readonly injector = inject(Injector);
   private readonly frame = viewChild<ElementRef<HTMLElement>>('frame');
   private readonly backdrop = viewChild<ElementRef<HTMLElement>>('backdrop');

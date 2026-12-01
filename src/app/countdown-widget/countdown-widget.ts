@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject } from '@angular/core';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WindowState } from '../window/window-state';
 
@@ -18,16 +19,16 @@ import { WindowState } from '../window/window-state';
     @if (webos.shownCountdowns(); as countdowns) {
       @if (countdowns.length) {
         <!-- A click anywhere opens the Countdowns App; the list stays scrollable above the control. -->
-        <button type="button" class="widget-open" aria-label="Edit Countdowns" (click)="window.open('countdowns')"></button>
+        <button type="button" class="widget-open" [attr.aria-label]="t().edit" (click)="window.open('countdowns')"></button>
         <ol class="widget-open-above" (click)="window.open('countdowns')">
           @for (countdown of countdowns; track countdown.id; let first = $first) {
             <li [class.first]="first" [class.counts-up]="countdown.countsUp">
               <span class="days" [attr.aria-hidden]="true">
                 @if (countdown.days === 0) {
-                  Today
+                  {{ t().today }}
                 } @else {
                   <span class="number">{{ countdown.days }}</span>
-                  <span class="unit">{{ countdown.days === 1 ? 'day' : 'days' }}{{ countdown.countsUp ? ' ago' : '' }}</span>
+                  <span class="unit">{{ t().unit(countdown.days, countdown.countsUp) }}</span>
                 }
               </span>
               <span class="what">
@@ -40,8 +41,8 @@ import { WindowState } from '../window/window-state';
         </ol>
       } @else {
         <div class="widget-empty">
-          <p>Count down to a race, a release or a holiday.</p>
-          <button type="button" class="button" (click)="window.open('countdowns')">Add a Countdown</button>
+          <p>{{ t().empty }}</p>
+          <button type="button" class="button" (click)="window.open('countdowns')">{{ t().add }}</button>
         </div>
       }
     }
@@ -51,6 +52,22 @@ import { WindowState } from '../window/window-state';
 export class CountdownWidget {
   protected readonly webos = inject(WebOSCore);
   protected readonly window = inject(WindowState);
+  protected readonly t = localized({
+    en: {
+      edit: 'Edit Countdowns',
+      today: 'Today',
+      unit: (days: number, countsUp: boolean) => `${days === 1 ? 'day' : 'days'}${countsUp ? ' ago' : ''}`,
+      empty: 'Count down to a race, a release or a holiday.',
+      add: 'Add a Countdown',
+    },
+    de: {
+      edit: 'Countdowns bearbeiten',
+      today: 'Heute',
+      unit: (days, countsUp) => `${days === 1 ? 'Tag' : 'Tage'}${countsUp ? ' her' : ''}`,
+      empty: 'Zähle die Tage bis zu einem Rennen, einem Urlaub oder einem Fest.',
+      add: 'Countdown hinzufügen',
+    },
+  });
 
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

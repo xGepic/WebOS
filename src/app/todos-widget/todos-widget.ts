@@ -12,6 +12,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import type { Todo } from '../../core';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 
 /**
@@ -28,10 +29,10 @@ import { WebOSCore } from '../webos-core';
   template: `
     <h2 class="title-bar">{{ webos.widgetName('todos') }}</h2>
     <form class="quick-add" (submit)="add(newTodo, $event)">
-      <input #newTodo class="text-field" placeholder="Add a Todo" aria-label="New Todo" autocomplete="off" maxlength="200" />
+      <input #newTodo class="text-field" [placeholder]="t().add" [attr.aria-label]="t().new" autocomplete="off" maxlength="200" />
     </form>
 
-    <ul class="open" cdkDropList cdkDropListLockAxis="y" aria-label="Open Todos" (cdkDropListDropped)="drop($event)">
+    <ul class="open" cdkDropList cdkDropListLockAxis="y" [attr.aria-label]="t().open" (cdkDropListDropped)="drop($event)">
       @for (todo of open(); track todo.id; let index = $index) {
         <li
           class="todo"
@@ -39,12 +40,12 @@ import { WebOSCore } from '../webos-core';
           cdkDragPreviewClass="material"
           [cdkDragData]="todo"
         >
-          <input type="checkbox" class="checkbox" [attr.aria-label]="'Complete ' + todo.text" (change)="complete(todo)" />
+          <input type="checkbox" class="checkbox" [attr.aria-label]="t().complete(todo.text)" (change)="complete(todo)" />
           @if (editingId() === todo.id) {
             <input
               #editField
               class="text-field edit"
-              aria-label="Edit Todo"
+              [attr.aria-label]="t().edit"
               maxlength="200"
               [value]="todo.text"
               (keydown.enter)="finishEdit(todo, $event)"
@@ -57,14 +58,14 @@ import { WebOSCore } from '../webos-core';
               class="text"
               role="button"
               tabindex="0"
-              [attr.aria-label]="'Edit ' + todo.text + '. Alt+Up or Alt+Down to move it.'"
+              [attr.aria-label]="t().editMove(todo.text)"
               (click)="startEdit(todo)"
               (keydown.enter)="startEdit(todo)"
               (keydown)="reorderWithKeys(todo, index, $event)"
               >{{ todo.text }}</span
             >
           }
-          <button type="button" class="button icon-only danger delete" [attr.aria-label]="'Delete ' + todo.text" title="Delete" (click)="remove(todo)">
+          <button type="button" class="button icon-only danger delete" [attr.aria-label]="t().delete + ' ' + todo.text" [title]="t().delete" (click)="remove(todo)">
             ✕
           </button>
         </li>
@@ -72,21 +73,21 @@ import { WebOSCore } from '../webos-core';
     </ul>
 
     @if (!open().length && !completed().length) {
-      <p class="hint empty">Nothing to do. Type a Todo above and press Enter.</p>
+      <p class="hint empty">{{ t().empty }}</p>
     }
 
     @if (completed().length) {
       <button type="button" class="completed-toggle" [attr.aria-expanded]="showCompleted()" (click)="showCompleted.set(!showCompleted())">
         <span class="chevron" [class.expanded]="showCompleted()" aria-hidden="true">›</span>
-        Completed ({{ completed().length }})
+        {{ t().completed }} ({{ completed().length }})
       </button>
       @if (showCompleted()) {
-        <ul class="completed" aria-label="Completed Todos">
+        <ul class="completed" [attr.aria-label]="t().completedList">
           @for (todo of completed(); track todo.id) {
             <li class="todo done">
-              <input type="checkbox" class="checkbox" checked [attr.aria-label]="'Uncheck ' + todo.text" (change)="uncomplete(todo)" />
+              <input type="checkbox" class="checkbox" checked [attr.aria-label]="t().uncheck(todo.text)" (change)="uncomplete(todo)" />
               <span class="text">{{ todo.text }}</span>
-              <button type="button" class="button icon-only danger delete" [attr.aria-label]="'Delete ' + todo.text" title="Delete" (click)="remove(todo)">
+              <button type="button" class="button icon-only danger delete" [attr.aria-label]="t().delete + ' ' + todo.text" [title]="t().delete" (click)="remove(todo)">
                 ✕
               </button>
             </li>
@@ -99,6 +100,34 @@ import { WebOSCore } from '../webos-core';
 })
 export class TodosWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      add: 'Add a Todo',
+      new: 'New Todo',
+      open: 'Open Todos',
+      complete: (todo: string) => `Complete ${todo}`,
+      edit: 'Edit Todo',
+      editMove: (todo: string) => `Edit ${todo}. Alt+Up or Alt+Down to move it.`,
+      delete: 'Delete',
+      empty: 'Nothing to do. Type a Todo above and press Enter.',
+      completed: 'Completed',
+      completedList: 'Completed Todos',
+      uncheck: (todo: string) => `Uncheck ${todo}`,
+    },
+    de: {
+      add: 'To-do hinzufügen',
+      new: 'Neues To-do',
+      open: 'Offene To-dos',
+      complete: (todo) => `${todo} erledigen`,
+      edit: 'To-do bearbeiten',
+      editMove: (todo) => `${todo} bearbeiten. Alt+Pfeil nach oben oder unten verschiebt es.`,
+      delete: 'Löschen',
+      empty: 'Nichts zu tun. Tippe oben ein To-do ein und drücke Enter.',
+      completed: 'Erledigt',
+      completedList: 'Erledigte To-dos',
+      uncheck: (todo) => `${todo} wieder öffnen`,
+    },
+  });
   private readonly injector = inject(Injector);
   private readonly editField = viewChild<ElementRef<HTMLInputElement>>('editField');
   private readonly todoTexts = viewChildren<ElementRef<HTMLElement>>('todoText');

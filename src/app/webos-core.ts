@@ -20,6 +20,7 @@ import { createNetworkFetch } from '../edges/network';
 import { createNetworkMonitor } from '../edges/network-status';
 import { createSystemClock } from '../edges/system-clock';
 import { createSystemMonitor } from '../edges/system-monitor';
+import { APP_NAMES, WIDGET_NAMES } from './i18n';
 
 /**
  * Holds the webOS core for the Angular layer and exposes its read-only state
@@ -36,6 +37,9 @@ export class WebOSCore {
   readonly startupError = signal<string | undefined>(undefined);
 
   readonly apps = this.read((core) => core.apps);
+  /** The language chosen in Settings; English until German is chosen. */
+  readonly language = this.read((core) => core.language.current());
+  readonly languages = this.read((core) => core.language.choices);
   readonly dockedApps = this.read((core) => core.dockedApps());
   readonly developerTools = this.read((core) => core.developerTools.shown());
   readonly clipboardShown = this.read((core) => core.clipboardApp.shown());
@@ -109,9 +113,9 @@ export class WebOSCore {
     }
   }
 
-  /** The display name of an App, e.g. "Dev Utilities". */
+  /** The display name of an App in the chosen language, e.g. "Notes" or "Notizen". Called in a computed or template, it follows the language. */
   appName(app: AppId): string {
-    return this.apps()?.find((candidate) => candidate.id === app)?.name ?? '';
+    return APP_NAMES[this.language() ?? 'en'][app];
   }
 
   /**
@@ -193,9 +197,9 @@ export class WebOSCore {
     return this.core()?.clock.hands();
   }
 
-  /** The display name of a Widget, e.g. "Todos". */
+  /** The display name of a Widget in the chosen language, e.g. "Weather" or "Wetter". Called in a computed or template, it follows the language. */
   widgetName(widget: WidgetId): string {
-    return this.core()?.desktop.widgets[widget].name ?? '';
+    return WIDGET_NAMES[this.language() ?? 'en'][widget];
   }
 
   /** Reads from the core now, registering the read with any computed or effect that runs it. */

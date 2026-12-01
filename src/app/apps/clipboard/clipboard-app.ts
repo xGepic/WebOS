@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { ClipKind, ListedClip, SaveResult } from '../../../core';
 import { Toasts } from '../../toast/toasts';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 import { WindowState } from '../../window/window-state';
 import { DevUtilitiesHandoff } from '../dev-utilities/dev-utilities-handoff';
@@ -16,14 +17,6 @@ const OPEN_IN: Record<ClipKind, string> = {
   json: 'JSON',
   timestamp: 'Timestamp',
   base64: 'Base64',
-};
-
-/** What each outcome of a paste says. */
-const SAVED: Record<SaveResult, string> = {
-  saved: 'Clip saved',
-  moved: 'Already saved: moved to the top',
-  empty: 'Nothing to save: that was only whitespace',
-  'too-long': 'Too long to save: over 100,000 characters',
 };
 
 /** The shortcut that saves a Clip, as this machine writes it. */
@@ -46,39 +39,32 @@ const PASTE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'C
     @if (clips().length) {
       <div class="header">
         <p class="hint">
-          Press <kbd>{{ shortcut }}</kbd> to save what you copied. Click a Clip to copy it again.
+          {{ t().pressBefore }}<kbd>{{ shortcut }}</kbd>{{ t().pressAfter }}
         </p>
         @if (unpinnedCount()) {
           @if (confirmingClear()) {
             <div class="confirm" role="alert">
-              <span
-                >Delete
-                {{
-                  unpinnedCount() === 1
-                    ? 'the unpinned Clip'
-                    : 'all ' + unpinnedCount() + ' unpinned Clips'
-                }}?</span
-              >
-              <button type="button" class="button danger" (click)="clearUnpinned()">Delete</button>
+              <span>{{ t().confirmClear(unpinnedCount()) }}</span>
+              <button type="button" class="button danger" (click)="clearUnpinned()">{{ t().delete }}</button>
               <button type="button" class="button" (click)="confirmingClear.set(false)">
-                Cancel
+                {{ t().cancel }}
               </button>
             </div>
           } @else {
             <button type="button" class="button" (click)="confirmingClear.set(true)">
-              Clear Unpinned
+              {{ t().clearUnpinned }}
             </button>
           }
         }
       </div>
 
-      <ul class="list" aria-label="Clips">
+      <ul class="list" [attr.aria-label]="t().clips">
         @for (clip of clips(); track clip.id) {
           <li [class.pinned]="clip.pinned">
             <button
               type="button"
               class="clip"
-              [attr.aria-label]="'Copy: ' + firstLine(clip)"
+              [attr.aria-label]="t().copyLabel(firstLine(clip))"
               (click)="copy(clip)"
             >
               @if (expanded().has(clip.id)) {
@@ -92,7 +78,7 @@ const PASTE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'C
               }
               <span class="meta">
                 @if (clip.pinned) {
-                  <webos-pin-icon /><span class="visually-hidden">Pinned, </span>
+                  <webos-pin-icon /><span class="visually-hidden">{{ t().pinnedPrefix }}</span>
                 }
                 {{ clip.saved }} · {{ size(clip) }}
               </span>
@@ -110,39 +96,37 @@ const PASTE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'C
                   [attr.aria-expanded]="expanded().has(clip.id)"
                   (click)="toggleExpanded(clip)"
                 >
-                  {{ expanded().has(clip.id) ? 'Show Less' : 'Show All' }}
+                  {{ expanded().has(clip.id) ? t().showLess : t().showAll }}
                 </button>
               }
               <button
                 type="button"
                 class="button icon-only"
-                [attr.aria-label]="clip.pinned ? 'Unpin' : 'Pin'"
+                [attr.aria-label]="clip.pinned ? t().unpin : t().pin"
                 [title]="
-                  clip.pinned
-                    ? 'Unpin: it can be dropped again'
-                    : 'Pin: never dropped, and listed first'
+                  clip.pinned ? t().unpinHint : t().pinHint
                 "
                 [attr.aria-pressed]="clip.pinned"
                 (click)="setPinned(clip, !clip.pinned)"
               >
                 <webos-pin-icon />
               </button>
-              <button type="button" class="button danger" (click)="remove(clip)">Delete</button>
+              <button type="button" class="button danger" (click)="remove(clip)">{{ t().delete }}</button>
             </div>
           </li>
         }
       </ul>
     } @else {
       <div class="empty">
-        <p>No Clips yet.</p>
+        <p>{{ t().empty }}</p>
         <p class="hint">
-          Copy something anywhere, come back here and press <kbd>{{ shortcut }}</kbd>.
+          {{ t().howBefore }}<kbd>{{ shortcut }}</kbd>{{ t().howAfter }}
         </p>
       </div>
     }
 
     <p class="hint local">
-      Clips stay on this machine. The newest 50 are kept, and pinned ones until you delete them.
+      {{ t().local }}
     </p>
   `,
   styles: `
@@ -289,6 +273,74 @@ const PASTE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'C
 })
 export class ClipboardApp {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      clips: 'Clips',
+      pinnedPrefix: 'Pinned, ',
+      pressBefore: 'Press ',
+      pressAfter: ' to save what you copied. Click a Clip to copy it again.',
+      confirmClear: (count: number) => (count === 1 ? 'Delete the unpinned Clip?' : `Delete all ${count} unpinned Clips?`),
+      delete: 'Delete',
+      cancel: 'Cancel',
+      clearUnpinned: 'Clear Unpinned',
+      copyLabel: (line: string) => `Copy: ${line}`,
+      showLess: 'Show Less',
+      showAll: 'Show All',
+      pin: 'Pin',
+      unpin: 'Unpin',
+      pinHint: 'Pin: never dropped, and listed first',
+      unpinHint: 'Unpin: it can be dropped again',
+      empty: 'No Clips yet.',
+      howBefore: 'Copy something anywhere, come back here and press ',
+      howAfter: '.',
+      local: 'Clips stay on this machine. The newest 50 are kept, and pinned ones until you delete them.',
+      saved: {
+        saved: 'Clip saved',
+        moved: 'Already saved: moved to the top',
+        empty: 'Nothing to save: that was only whitespace',
+        'too-long': 'Too long to save: over 100,000 characters',
+      } as Record<SaveResult, string>,
+      onlyText: 'Only text can be saved',
+      saveFailed: "Couldn't save the Clip",
+      copied: 'Copied',
+      copyFailed: "Couldn't copy",
+      lines: (count: number) => `${count} lines`,
+      characters: (count: number) => (count === 1 ? '1 character' : `${count.toLocaleString('en-US')} characters`),
+    },
+    de: {
+      clips: 'Einträge',
+      pinnedPrefix: 'Angeheftet, ',
+      pressBefore: 'Drücke ',
+      pressAfter: ', um zu speichern, was du kopiert hast. Klicke auf einen Eintrag, um ihn wieder zu kopieren.',
+      confirmClear: (count) => (count === 1 ? 'Den nicht angehefteten Eintrag löschen?' : `Alle ${count} nicht angehefteten Einträge löschen?`),
+      delete: 'Löschen',
+      cancel: 'Abbrechen',
+      clearUnpinned: 'Nicht angeheftete löschen',
+      copyLabel: (line) => `Kopieren: ${line}`,
+      showLess: 'Weniger zeigen',
+      showAll: 'Alles zeigen',
+      pin: 'Anheften',
+      unpin: 'Lösen',
+      pinHint: 'Anheften: wird nie verworfen und steht oben',
+      unpinHint: 'Lösen: kann wieder verworfen werden',
+      empty: 'Noch keine Einträge.',
+      howBefore: 'Kopiere irgendwo etwas, komm hierher zurück und drücke ',
+      howAfter: '.',
+      local: 'Einträge bleiben auf diesem Gerät. Die neuesten 50 werden behalten, angeheftete, bis du sie löschst.',
+      saved: {
+        saved: 'Eintrag gespeichert',
+        moved: 'Schon gespeichert: nach oben verschoben',
+        empty: 'Nichts zu speichern: Das waren nur Leerzeichen',
+        'too-long': 'Zu lang zum Speichern: über 100.000 Zeichen',
+      },
+      onlyText: 'Nur Text kann gespeichert werden',
+      saveFailed: 'Der Eintrag konnte nicht gespeichert werden',
+      copied: 'Kopiert',
+      copyFailed: 'Kopieren hat nicht geklappt',
+      lines: (count) => `${count} Zeilen`,
+      characters: (count) => (count === 1 ? '1 Zeichen' : `${count.toLocaleString('de-AT')} Zeichen`),
+    },
+  });
   private readonly window = inject(WindowState);
   private readonly toasts = inject(Toasts);
   private readonly handoff = inject(DevUtilitiesHandoff);
@@ -314,20 +366,20 @@ export class ClipboardApp {
     event.preventDefault();
     const text = data.getData('text/plain');
     if (!text && data.types.some((type) => type !== 'text/plain')) {
-      this.toasts.show('Only text can be saved');
+      this.toasts.show(this.t().onlyText);
       return;
     }
     const result = await this.webos.send((core) => core.clips.save(text));
-    if (result) this.toasts.show(SAVED[result]);
-    else this.toasts.show("Couldn't save the Clip");
+    if (result) this.toasts.show(this.t().saved[result]);
+    else this.toasts.show(this.t().saveFailed);
   }
 
   protected copy(clip: ListedClip): void {
     navigator.clipboard.writeText(clip.text).then(
-      () => this.toasts.show('Copied'),
+      () => this.toasts.show(this.t().copied),
       (error) => {
         console.error('webOS could not copy to the clipboard', error);
-        this.toasts.show("Couldn't copy");
+        this.toasts.show(this.t().copyFailed);
       },
     );
   }
@@ -380,10 +432,8 @@ export class ClipboardApp {
   /** How big the Clip is: "1 line", "12 lines", or its characters for a single line. */
   protected size(clip: ListedClip): string {
     const count = lines(clip.text).length;
-    if (count > 1) return `${count} lines`;
-    return clip.text.length === 1
-      ? '1 character'
-      : `${clip.text.length.toLocaleString('en-US')} characters`;
+    if (count > 1) return this.t().lines(count);
+    return this.t().characters(clip.text.length);
   }
 }
 

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import type { WidgetSize } from '../../core';
 import { SiteIcon } from '../recent-widget/site-icon';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 
 /**
@@ -31,7 +32,7 @@ import { WebOSCore } from '../webos-core';
           }
         </ul>
       } @else {
-        <p class="empty">The sites you visit most will show up here.</p>
+        <p class="empty">{{ t().empty }}</p>
       }
     }
   `,
@@ -40,6 +41,10 @@ import { WebOSCore } from '../webos-core';
 export class TopSitesWidget {
   readonly size = input.required<WidgetSize>();
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: { empty: 'The sites you visit most will show up here.' },
+    de: { empty: 'Hier erscheinen die Seiten, die du am häufigsten besuchst.' },
+  });
 
   constructor() {
     this.refresh();

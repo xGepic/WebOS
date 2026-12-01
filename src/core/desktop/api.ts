@@ -1,5 +1,6 @@
 import type { Store } from '../store';
 import { ambientAfterOf, ambientChoices, type AmbientAfter } from './ambient';
+import { languageOf, languages, type Language } from '../language';
 import { apps } from './apps';
 import * as desktop from './desktop';
 import { wallpaperOf, wallpapers, type Wallpaper } from './wallpaper';
@@ -86,6 +87,13 @@ export interface DesktopApi {
     showsWeather(): boolean;
     setShowsWeather(shown: boolean): Promise<void>;
   };
+  /** The language webOS shows itself in. English until German is chosen; the developer tools stay English. */
+  readonly language: {
+    /** Every language, in the order Settings offers them. */
+    readonly choices: typeof languages;
+    current(): Language;
+    choose(language: Language): Promise<void>;
+  };
   /** Ambient mode: a large clock over the Wallpaper once the Desktop has been left alone. */
   readonly ambient: {
     /** The minutes Settings offers. */
@@ -161,6 +169,14 @@ export function createDesktop(store: Store): DesktopApi {
       async setShowsWeather(shown) {
         if (store.state().wallpaperWeather === shown) return;
         await store.commit({ ...store.state(), wallpaperWeather: shown });
+      },
+    },
+    language: {
+      choices: languages,
+      current: () => languageOf(store.state().language),
+      async choose(language) {
+        if (languageOf(store.state().language) === language) return;
+        await store.commit({ ...store.state(), language });
       },
     },
     ambient: {

@@ -412,6 +412,21 @@ describe('Rain Ahead', () => {
     expect(ahead()).toBe('Rain from 9 PM');
   });
 
+  it('says it in German, on the 24-hour clock, with the Forecast and the condition', async () => {
+    const { webos } = await setUp({ fetch: openMeteo(() => hourly([...dryFor(3), RAIN, ...dryFor(20)])) });
+    await webos.language.choose('de');
+    await webos.weather.setCity(vienna);
+    await webos.weather.refresh();
+
+    const view = webos.weather.view();
+    expect(view.status === 'ready' && view.ahead).toBe('Regen ab 21 Uhr');
+    expect(view.status === 'ready' && view.label).toBe('Bewölkt');
+    expect(view.status === 'ready' && view.days.slice(0, 2).map((day) => [day.day, day.dayName])).toEqual([
+      ['Heute', 'Heute'],
+      ['Fr', 'Freitag'],
+    ]);
+  });
+
   it('says when rain stops, while it is raining', async () => {
     const { ahead } = await aheadFor(hourly([RAIN, RAIN, ...dryFor(4), RAIN, ...dryFor(17)]));
 
@@ -574,7 +589,7 @@ describe('Wallpaper Weather', () => {
     const { wallpaperWeather: _, ...v24 } = (await storage.read()) as Record<string, unknown>;
     const migrated = await setUp({ storage: createMemoryStorage({ ...v24, schemaVersion: 24 }) });
     expect(migrated.webos.wallpaper.showsWeather()).toBe(true);
-    expect(await migrated.storage.read()).toMatchObject({ schemaVersion: 31, wallpaperWeather: true });
+    expect(await migrated.storage.read()).toMatchObject({ schemaVersion: 32, wallpaperWeather: true });
 
     await webos.wallpaper.setShowsWeather(false);
     const restored = await setUp();

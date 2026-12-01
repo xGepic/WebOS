@@ -111,7 +111,7 @@ export function gitHubView(
     login: commits.login,
     thisMonth: commits.thisMonth,
     lastMonth: commits.lastMonth,
-    ...(now.getTime() - commits.fetchedAt > SAY_WHEN_AFTER_MS ? { updatedAt: formatWhen(new Date(commits.fetchedAt), now) } : {}),
+    ...(now.getTime() - commits.fetchedAt > SAY_WHEN_AFTER_MS ? { updatedAt: formatWhen(new Date(commits.fetchedAt), now, 'en') } : {}),
     ...(problem ? { problem } : {}),
   };
 }

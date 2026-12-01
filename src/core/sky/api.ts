@@ -1,4 +1,5 @@
 import type { Fetch } from '../edges';
+import { languageOf } from '../language';
 import { createRefresher } from '../refresher';
 import type { Store } from '../store';
 import * as moon from './moon';
@@ -47,6 +48,7 @@ export interface SkyApi {
 export function createSky(store: Store, fetch: Fetch | undefined): SkyApi {
   const { clock } = store;
   const state = store.state;
+  const language = () => languageOf(state().language);
 
   const forecast = createRefresher(store, {
     source: (current) => (fetch ? (current.weather.city ?? undefined) : undefined),
@@ -65,12 +67,13 @@ export function createSky(store: Store, fetch: Fetch | undefined): SkyApi {
         weather.weatherView(state().weather.city, state().weather.report, {
           failed: forecast.problem() !== undefined,
           now: clock.now(),
+          language: language(),
         }),
       onWallpaper: () =>
         state().wallpaperWeather && state().weather.city ? weather.wallpaperWeather(state().weather.report, clock.now().getTime()) : null,
       async searchCities(query) {
         if (!query.trim() || !fetch) return [];
-        return weather.parseCities(await fetch.json(weather.citySearchUrl(query)));
+        return weather.parseCities(await fetch.json(weather.citySearchUrl(query, language())));
       },
       async setCity(city) {
         forecast.forget();
@@ -80,10 +83,10 @@ export function createSky(store: Store, fetch: Fetch | undefined): SkyApi {
       refresh: () => forecast.refresh(),
     },
     sun: {
-      view: () => sun.sunView(state().weather.city, clock.now()),
+      view: () => sun.sunView(state().weather.city, clock.now(), language()),
     },
     moon: {
-      view: () => moon.moonView(clock.now(), state().weather.city?.latitude),
+      view: () => moon.moonView(clock.now(), language(), state().weather.city?.latitude),
     },
   };
 }

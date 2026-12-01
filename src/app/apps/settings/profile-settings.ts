@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 
 /** Settings › Profile: the name the Clock Widget greets the user with. Saved as you type. */
@@ -7,8 +8,8 @@ import { WebOSCore } from '../../webos-core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="settings-profile">
-      <h3 id="settings-profile" class="section-heading">Profile</h3>
-      <label for="settings-name">Your name</label>
+      <h3 id="settings-profile" class="section-heading">{{ t().heading }}</h3>
+      <label for="settings-name">{{ t().name }}</label>
       <input
         id="settings-name"
         class="text-field"
@@ -16,11 +17,11 @@ import { WebOSCore } from '../../webos-core';
         autocomplete="given-name"
         maxlength="40"
         spellcheck="false"
-        placeholder="Add your name"
+        [placeholder]="t().placeholder"
         [value]="webos.name()"
         (input)="setName($event)"
       />
-      <p class="hint">The Clock Widget greets you with it. Saved as you type.</p>
+      <p class="hint">{{ t().hint }}</p>
     </section>
   `,
   styles: `
@@ -44,6 +45,10 @@ import { WebOSCore } from '../../webos-core';
 })
 export class ProfileSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: { heading: 'Profile', name: 'Your name', placeholder: 'Add your name', hint: 'The Clock Widget greets you with it. Saved as you type.' },
+    de: { heading: 'Profil', name: 'Dein Name', placeholder: 'Deinen Namen eingeben', hint: 'Das Uhr-Widget begrüßt dich damit. Wird beim Tippen gespeichert.' },
+  });
 
   protected setName(event: Event): void {
     const name = (event.target as HTMLInputElement).value;

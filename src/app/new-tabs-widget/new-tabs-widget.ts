@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 
 /**
@@ -18,10 +19,10 @@ import { WebOSCore } from '../webos-core';
       <div class="body">
         <p class="count" aria-hidden="true">
           <span class="number">{{ tabs.today }}</span>
-          <span class="unit">today</span>
+          <span class="unit">{{ t().today }}</span>
         </p>
-        <p class="visually-hidden">{{ tabsOf(tabs.today) }} today</p>
-        <ol class="week" aria-label="The last seven days" (mouseleave)="pointedDate.set(undefined)">
+        <p class="visually-hidden">{{ tabsOf(tabs.today) }} {{ t().today }}</p>
+        <ol class="week" [attr.aria-label]="t().week" (mouseleave)="pointedDate.set(undefined)">
           @for (day of tabs.days; track day.date) {
             <li
               [class.today]="day.today"
@@ -50,7 +51,12 @@ export class NewTabsWidget {
   /** The day whose bar the pointer is on, kept as its date so its count stays live. */
   protected readonly pointedDate = signal<string | undefined>(undefined);
 
+  protected readonly t = localized({
+    en: { today: 'today', week: 'The last seven days', tabs: (count: number) => (count === 1 ? '1 new tab' : `${count} new tabs`) },
+    de: { today: 'heute', week: 'Die letzten sieben Tage', tabs: (count) => (count === 1 ? '1 neuer Tab' : `${count} neue Tabs`) },
+  });
+
   protected tabsOf(count: number): string {
-    return count === 1 ? '1 new tab' : `${count} new tabs`;
+    return this.t().tabs(count);
   }
 }

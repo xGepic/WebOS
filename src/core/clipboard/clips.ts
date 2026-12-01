@@ -1,4 +1,5 @@
 import { decodeBase64 } from '../dev-utilities/base64';
+import type { Language } from '../language';
 import { formatWhen } from '../format';
 
 /** A text saved in the Clipboard App. Times are epoch milliseconds. */
@@ -35,10 +36,10 @@ export const MAX_CLIP_LENGTH = 100_000;
  * The Clips are stored newest first. Listing them puts the pinned ones first,
  * each group keeping that order.
  */
-export function listClips(clips: readonly Clip[], now: Date): ListedClip[] {
+export function listClips(clips: readonly Clip[], now: Date, language: Language): ListedClip[] {
   const listed = (clip: Clip): ListedClip => ({
     ...clip,
-    saved: formatWhen(new Date(clip.savedAt), now),
+    saved: formatWhen(new Date(clip.savedAt), now, language),
     kind: clipKind(clip.text),
   });
   return [...clips.filter((clip) => clip.pinned), ...clips.filter((clip) => !clip.pinned)].map(

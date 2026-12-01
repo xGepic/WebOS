@@ -2,6 +2,7 @@ import { defaultLayout, type LayoutEntry } from '../desktop/desktop';
 import { DEFAULT_AMBIENT_AFTER } from '../desktop/ambient';
 import { DEFAULT_WALLPAPER } from '../desktop/wallpaper';
 import { DEFAULT_CLOCK_FACE } from '../time/clock-face';
+import { DEFAULT_LANGUAGE } from '../language';
 import type { GitHubCommits } from '../activity/github';
 import type { NewTabCounts } from '../activity/new-tabs';
 import type { Clip } from '../clipboard/clips';
@@ -74,9 +75,11 @@ export interface StateDocument {
   clipboardShown: boolean;
   /** The Note the Notes Widget shows, or null for the most recently edited one. It may since have been deleted. */
   pinnedNoteId: string | null;
+  /** The language chosen in Settings, "en" or "de". One this build doesn't know shows as English. */
+  language: string;
 }
 
-const SCHEMA_VERSION = 31;
+const SCHEMA_VERSION = 32;
 
 type Migration = (document: Record<string, unknown>) => Record<string, unknown>;
 
@@ -292,6 +295,8 @@ const migrations: Record<number, Migration> = {
     clipboardShown: true,
     pinnedNoteId: null,
   }),
+  // German: webOS stays in English until it is chosen.
+  31: (document) => ({ ...document, schemaVersion: 32, language: DEFAULT_LANGUAGE }),
 };
 
 /** The Widgets a document's saved layout has hidden. */
@@ -315,8 +320,22 @@ interface AppMemory {
   };
 }
 
+/** Why a document can't be used: what a StateDocumentError says in other words, for saying it in another language. */
+export type StateDocumentProblem =
+  | { kind: 'not-a-document' | 'missing-part' | 'unexpected-data' | 'not-json' | 'not-a-backup' }
+  | { kind: 'invalid-version'; version: string }
+  | { kind: 'newer'; version: number; known: number };
+
+/** A document webOS can't use. Its message says why in English; `problem` says it for other languages. */
 export class StateDocumentError extends Error {
   override readonly name = 'StateDocumentError';
+
+  constructor(
+    message: string,
+    readonly problem: StateDocumentProblem,
+  ) {
+    super(message);
+  }
 }
 
 function freshDocument(): StateDocument {
@@ -343,6 +362,7 @@ function freshDocument(): StateDocument {
     developerTools: true,
     clipboardShown: true,
     pinnedNoteId: null,
+    language: DEFAULT_LANGUAGE,
   };
 }
 
@@ -351,16 +371,20 @@ const STORED_STATE = 'The stored state';
 
 function versionOf(document: unknown, subject: string): number {
   if (typeof document !== 'object' || document === null || Array.isArray(document)) {
-    throw new StateDocumentError(`${subject} is not a webOS state document.`);
+    throw new StateDocumentError(`${subject} is not a webOS state document.`, { kind: 'not-a-document' });
   }
   const version = (document as { schemaVersion?: unknown }).schemaVersion;
   if (version === undefined) return 0;
   if (!Number.isInteger(version) || (version as number) < 0) {
-    throw new StateDocumentError(`${subject} has an invalid schema version: ${String(version)}.`);
+    throw new StateDocumentError(`${subject} has an invalid schema version: ${String(version)}.`, {
+      kind: 'invalid-version',
+      version: String(version),
+    });
   }
   if ((version as number) > SCHEMA_VERSION) {
     throw new StateDocumentError(
       `${subject} comes from a newer webOS (schema version ${version}, this build knows ${SCHEMA_VERSION}).`,
+      { kind: 'newer', version: version as number, known: SCHEMA_VERSION },
     );
   }
   return version as number;
@@ -408,9 +432,10 @@ function assertCurrentShape(
     !(github['commits'] === null || isRecord(github['commits'])) ||
     typeof document['developerTools'] !== 'boolean' ||
     typeof document['clipboardShown'] !== 'boolean' ||
-    !(document['pinnedNoteId'] === null || typeof document['pinnedNoteId'] === 'string')
+    !(document['pinnedNoteId'] === null || typeof document['pinnedNoteId'] === 'string') ||
+    typeof document['language'] !== 'string'
   ) {
-    throw new StateDocumentError(`${subject} is damaged: part of it is missing.`);
+    throw new StateDocumentError(`${subject} is damaged: part of it is missing.`, { kind: 'missing-part' });
   }
 }
 
@@ -481,5 +506,5 @@ export function assertValidContents(document: StateDocument, subject: string): v
       (city) => isText(city['name']) && isText(city['country']) && isText(city['timeZone']),
     ) &&
     allRecords(document.clips, (clip) => isText(clip['text']) && isFiniteNumber(clip['savedAt']) && typeof clip['pinned'] === 'boolean');
-  if (!valid) throw new StateDocumentError(`${subject} is damaged: some of its data isn't what webOS expects.`);
+  if (!valid) throw new StateDocumentError(`${subject} is damaged: some of its data isn't what webOS expects.`, { kind: 'unexpected-data' });
 }

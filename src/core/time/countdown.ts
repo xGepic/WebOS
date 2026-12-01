@@ -1,3 +1,5 @@
+import { formatInLocale } from '../format';
+import type { Language } from '../language';
 import { daysFrom, parseIsoDate, relativeDayLabel } from './calendar';
 
 /**
@@ -84,20 +86,20 @@ export function clearPassed(list: readonly Countdown[], now: Date): Countdown[] 
  * The Countdowns the Widget shows: today's and later ones, soonest first, then
  * those counting up, the most recent day first.
  */
-export function shown(list: readonly Countdown[], now: Date): CountdownView[] {
+export function shown(list: readonly Countdown[], now: Date, language: Language): CountdownView[] {
   return list
     .flatMap((countdown) => {
       const day = parseIsoDate(countdown.date);
       if (!day || !isShown(countdown, now)) return [];
       const daysTo = daysFrom(now, day);
-      const label = day.toLocaleDateString('en-US', {
+      const label = formatInLocale(day, language, {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
-        year: day.getFullYear() === now.getFullYear() ? undefined : 'numeric',
+        ...(day.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
       });
       const countsUp = daysTo < 0;
-      return [{ ...countdown, label, days: Math.abs(daysTo), countsUp, relative: relativeDayLabel(daysTo) }];
+      return [{ ...countdown, label, days: Math.abs(daysTo), countsUp, relative: relativeDayLabel(daysTo, language) }];
     })
     .sort((a, b) => Number(a.countsUp) - Number(b.countsUp) || a.days - b.days || a.title.localeCompare(b.title));
 }

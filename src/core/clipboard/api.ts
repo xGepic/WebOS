@@ -1,4 +1,5 @@
 import type { Store } from '../store';
+import { languageOf } from '../language';
 import * as clips from './clips';
 
 export interface ClipboardApi {
@@ -29,7 +30,7 @@ export function createClipboard(store: Store): ClipboardApi {
 
   return {
     clips: {
-      list: () => clips.listClips(state().clips, clock.now()),
+      list: () => clips.listClips(state().clips, clock.now(), languageOf(state().language)),
       async save(text) {
         const refused = clips.refusal(text);
         if (refused) return refused;

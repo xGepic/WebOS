@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 
 /** Why the last Connect didn't sign in, for the section to say: Apple said no, iCloud didn't answer, or the browser wasn't allowed to ask. */
@@ -14,17 +15,17 @@ type Refusal = 'refused' | 'unreachable' | 'denied';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="settings-apple-calendar">
-      <h3 id="settings-apple-calendar" class="section-heading">Apple Calendar</h3>
+      <h3 id="settings-apple-calendar" class="section-heading">{{ t().heading }}</h3>
       @if (webos.appleCalendar(); as status) {
         @if (status.connected) {
           <div class="current">
             <span>{{ status.appleId }}</span>
-            <button type="button" class="button" (click)="disconnect()">Disconnect</button>
+            <button type="button" class="button" (click)="disconnect()">{{ t().disconnect }}</button>
           </div>
 
           @if (status.calendars.length) {
             <fieldset>
-              <legend>Show in the Calendar</legend>
+              <legend>{{ t().showIn }}</legend>
               @for (calendar of status.calendars; track calendar.url) {
                 <label class="calendar">
                   <input
@@ -43,19 +44,19 @@ type Refusal = 'refused' | 'unreachable' | 'denied';
           <div class="sync">
             <p class="hint" role="status">
               @if (status.syncing) {
-                Syncing…
+                {{ t().syncing }}
               } @else if (status.problem === 'refused') {
-                <span class="problem">Apple refused the password. It may have been revoked: disconnect and sign in with a new one.</span>
+                <span class="problem">{{ t().refusedNow }}</span>
               } @else if (status.problem === 'failed') {
-                <span class="problem">iCloud couldn’t be reached.</span>
+                <span class="problem">{{ t().unreachable }}</span>
                 @if (status.syncedAt) {
-                  Last synced {{ status.syncedAt }}.
+                  {{ t().lastSynced(status.syncedAt) }}
                 }
               } @else if (status.syncedAt) {
-                Synced {{ status.syncedAt }}. A new tab syncs again after 15 minutes.
+                {{ t().synced(status.syncedAt) }}
               }
             </p>
-            <button type="button" class="button" [disabled]="status.syncing" (click)="sync()">Sync now</button>
+            <button type="button" class="button" [disabled]="status.syncing" (click)="sync()">{{ t().syncNow }}</button>
           </div>
         } @else {
           <form (submit)="connect($event, appleId.value, password.value)">
@@ -70,7 +71,7 @@ type Refusal = 'refused' | 'unreachable' | 'denied';
               placeholder="name@icloud.com"
               required
             />
-            <label for="settings-apple-password">App-specific password</label>
+            <label for="settings-apple-password">{{ t().password }}</label>
             <input
               #password
               id="settings-apple-password"
@@ -83,19 +84,19 @@ type Refusal = 'refused' | 'unreachable' | 'denied';
             />
             <div class="actions">
               <button type="submit" class="button" [disabled]="connecting()">
-                {{ connecting() ? 'Connecting…' : 'Connect' }}
+                {{ connecting() ? t().connecting : t().connect }}
               </button>
               @if (refusal(); as refusal) {
                 <p class="problem" role="alert">
                   @switch (refusal) {
                     @case ('refused') {
-                      Apple refused this Apple ID and password. Check both, and use an app-specific password, not your Apple ID password.
+                      {{ t().refused }}
                     }
                     @case ('denied') {
-                      webOS needs your permission to reach iCloud. Connect again and choose Allow.
+                      {{ t().denied }}
                     }
                     @default {
-                      iCloud couldn’t be reached. Check your connection and try again.
+                      {{ t().failed }}
                     }
                   }
                 </p>
@@ -105,12 +106,9 @@ type Refusal = 'refused' | 'unreachable' | 'denied';
         }
       }
       <p class="hint">
-        Shows your iCloud events in the Calendar Widget, read-only. Connecting asks your browser to let webOS reach
-        icloud.com. Make an app-specific password at
+        {{ t().hintBefore }}
         <a href="https://account.apple.com/account/manage" target="_blank" rel="noopener noreferrer">account.apple.com</a>
-        under Sign-In and Security › App-Specific Passwords; your Apple ID password is never asked for. webOS keeps the
-        app-specific password unencrypted in this browser's extension storage, and leaves it out of backups. You can
-        revoke it there at any time.
+        {{ t().hintAfter }}
       </p>
     </section>
   `,
@@ -201,6 +199,54 @@ type Refusal = 'refused' | 'unreachable' | 'denied';
 })
 export class AppleCalendarSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      heading: 'Apple Calendar',
+      disconnect: 'Disconnect',
+      showIn: 'Show in the Calendar',
+      syncing: 'Syncing…',
+      refusedNow: 'Apple refused the password. It may have been revoked: disconnect and sign in with a new one.',
+      unreachable: 'iCloud couldn’t be reached.',
+      lastSynced: (when: string) => `Last synced ${when}.`,
+      synced: (when: string) => `Synced ${when}. A new tab syncs again after 15 minutes.`,
+      syncNow: 'Sync now',
+      password: 'App-specific password',
+      connecting: 'Connecting…',
+      connect: 'Connect',
+      refused: 'Apple refused this Apple ID and password. Check both, and use an app-specific password, not your Apple ID password.',
+      denied: 'webOS needs your permission to reach iCloud. Connect again and choose Allow.',
+      failed: 'iCloud couldn’t be reached. Check your connection and try again.',
+      hintBefore:
+        'Shows your iCloud events in the Calendar Widget, read-only. Connecting asks your browser to let webOS reach icloud.com. ' +
+        'Make an app-specific password at',
+      hintAfter:
+        'under Sign-In and Security › App-Specific Passwords; your Apple ID password is never asked for. webOS keeps the ' +
+        "app-specific password unencrypted in this browser's extension storage, and leaves it out of backups. You can revoke it there at any time.",
+    },
+    de: {
+      heading: 'Apple Kalender',
+      disconnect: 'Trennen',
+      showIn: 'Im Kalender zeigen',
+      syncing: 'Wird synchronisiert …',
+      refusedNow: 'Apple hat das Passwort abgelehnt. Vielleicht wurde es widerrufen: Trenne die Verbindung und melde dich mit einem neuen an.',
+      unreachable: 'iCloud war nicht erreichbar.',
+      lastSynced: (when) => `Zuletzt synchronisiert: ${when}.`,
+      synced: (when) => `Synchronisiert: ${when}. Ein neuer Tab synchronisiert nach 15 Minuten wieder.`,
+      syncNow: 'Jetzt synchronisieren',
+      password: 'App-spezifisches Passwort',
+      connecting: 'Wird verbunden …',
+      connect: 'Verbinden',
+      refused: 'Apple hat diese Apple-ID und dieses Passwort abgelehnt. Prüfe beides und verwende ein app-spezifisches Passwort, nicht dein Apple-ID-Passwort.',
+      denied: 'webOS braucht deine Erlaubnis, iCloud zu erreichen. Verbinde dich noch einmal und wähle „Zulassen“.',
+      failed: 'iCloud war nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal.',
+      hintBefore:
+        'Zeigt deine iCloud-Termine im Kalender-Widget, nur zum Lesen. Beim Verbinden bittet webOS deinen Browser um Zugriff auf icloud.com. ' +
+        'Ein app-spezifisches Passwort erstellst du auf',
+      hintAfter:
+        'unter „Anmeldung und Sicherheit › App-spezifische Passwörter“; nach deinem Apple-ID-Passwort wird nie gefragt. webOS speichert das ' +
+        'app-spezifische Passwort unverschlüsselt im Erweiterungsspeicher dieses Browsers und lässt es in Sicherungen weg. Du kannst es dort jederzeit widerrufen.',
+    },
+  });
   protected readonly connecting = signal(false);
   protected readonly refusal = signal<Refusal | undefined>(undefined);
 

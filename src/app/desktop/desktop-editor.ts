@@ -1,5 +1,6 @@
 import { Injectable, effect, inject, signal } from '@angular/core';
 import type { WidgetId } from '../../core';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WindowState } from '../window/window-state';
 
@@ -14,6 +15,16 @@ export class DesktopEditor {
   private readonly active = signal(false);
   private readonly message = signal<string | undefined>(undefined);
   private readonly stackingWidget = signal<WidgetId | undefined>(undefined);
+  private readonly t = localized({
+    en: {
+      chooseStack: (widget: string) => `Choose a Widget to stack ${widget} on. Esc cancels.`,
+      noRoom: (widget: string) => `No room for ${widget}. Make some space first.`,
+    },
+    de: {
+      chooseStack: (widget) => `Wähle ein Widget, auf das „${widget}“ gestapelt wird. Esc bricht ab.`,
+      noRoom: (widget) => `Kein Platz für „${widget}“. Schaffe zuerst etwas Platz.`,
+    },
+  });
 
   /** Whether the Desktop is in Edit Mode. */
   readonly editing = this.active.asReadonly();
@@ -45,7 +56,7 @@ export class DesktopEditor {
   /** Starts choosing where to stack `widget`, and says how. */
   startStacking(widget: WidgetId): void {
     this.stackingWidget.set(widget);
-    this.message.set(`Choose a Widget to stack ${this.webos.widgetName(widget)} on. Esc cancels.`);
+    this.message.set(this.t().chooseStack(this.webos.widgetName(widget)));
   }
 
   stopStacking(): void {
@@ -61,6 +72,6 @@ export class DesktopEditor {
   /** Shows a hidden Widget, or says why there is no room for it. */
   async show(widget: WidgetId): Promise<void> {
     const shown = await this.webos.send((core) => core.desktop.show(widget));
-    this.say(shown === false ? `No room for ${this.webos.widgetName(widget)}. Make some space first.` : undefined);
+    this.say(shown === false ? this.t().noRoom(this.webos.widgetName(widget)) : undefined);
   }
 }

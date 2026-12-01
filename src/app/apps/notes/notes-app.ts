@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { ListedNote } from '../../../core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 import { PinIcon } from '../clipboard/pin-icon';
 import { MarkdownPreview } from './markdown-preview';
@@ -39,8 +40,8 @@ interface PendingEdit {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:pagehide)': 'saveNow()', '(document:visibilitychange)': 'saveNow()' },
   template: `
-    <nav class="sidebar" aria-label="Notes">
-      <button type="button" class="button new" (click)="create()">New Note</button>
+    <nav class="sidebar" [attr.aria-label]="t().notes">
+      <button type="button" class="button new" (click)="create()">{{ t().new }}</button>
       <ul>
         @for (note of notes(); track note.id) {
           <li>
@@ -52,7 +53,7 @@ interface PendingEdit {
             >
               <span class="title">
                 @if (note.pinned) {
-                  <webos-pin-icon /><span class="visually-hidden">Pinned, </span>
+                  <webos-pin-icon /><span class="visually-hidden">{{ t().pinnedPrefix }}</span>
                 }
                 {{ note.title }}
               </span>
@@ -66,9 +67,9 @@ interface PendingEdit {
     @if (selected(); as note) {
       @if (confirmingDelete()) {
         <div class="toolbar confirm" role="alert">
-          <span>Delete “{{ note.title }}”?</span>
-          <button type="button" class="button danger" (click)="remove(note)">Delete</button>
-          <button type="button" class="button" (click)="confirmingDelete.set(false)">Cancel</button>
+          <span>{{ t().confirmDelete(note.title) }}</span>
+          <button type="button" class="button danger" (click)="remove(note)">{{ t().delete }}</button>
+          <button type="button" class="button" (click)="confirmingDelete.set(false)">{{ t().cancel }}</button>
         </div>
       } @else {
         <div class="toolbar">
@@ -76,28 +77,28 @@ interface PendingEdit {
             type="button"
             class="button"
             [attr.aria-pressed]="note.pinned"
-            [title]="note.pinned ? 'Unpin: the Notes Widget shows the most recently edited Note' : 'Pin: the Notes Widget shows this Note'"
+            [title]="note.pinned ? t().unpinHint : t().pinHint"
             (click)="setPinned(note, !note.pinned)"
           >
             <webos-pin-icon />
-            {{ note.pinned ? 'Unpin' : 'Pin to Widget' }}
+            {{ note.pinned ? t().unpin : t().pin }}
           </button>
-          <button type="button" class="button danger" (click)="askToDelete(note)">Delete</button>
+          <button type="button" class="button danger" (click)="askToDelete(note)">{{ t().delete }}</button>
         </div>
       }
       <textarea
         #editor
         class="body"
-        aria-label="Note"
-        placeholder="Start writing. Markdown works: # heading, **bold**, - list, \`code\`"
+        [attr.aria-label]="t().note"
+        [placeholder]="t().placeholder"
         (input)="typed($event)"
         (blur)="saveNow()"
       ></textarea>
-      <webos-markdown-preview class="preview" role="region" aria-label="Preview" [markdown]="draft()" />
+      <webos-markdown-preview class="preview" role="region" [attr.aria-label]="t().preview" [attr.data-empty]="t().previewEmpty" [markdown]="draft()" />
     } @else {
       <div class="none">
-        <p>Write ideas, snippets and meeting notes in Markdown.</p>
-        <button type="button" class="button" (click)="create()">New Note</button>
+        <p>{{ t().none }}</p>
+        <button type="button" class="button" (click)="create()">{{ t().new }}</button>
       </div>
     }
   `,
@@ -215,7 +216,7 @@ interface PendingEdit {
       scrollbar-width: thin;
     }
     .preview:empty::before {
-      content: 'The preview appears here as you write.';
+      content: attr(data-empty);
       color: var(--text-secondary);
       font-size: 0.875rem;
     }
@@ -237,6 +238,42 @@ interface PendingEdit {
 })
 export class NotesApp {
   private readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      notes: 'Notes',
+      new: 'New Note',
+      pinnedPrefix: 'Pinned, ',
+      confirmDelete: (title: string) => `Delete “${title}”?`,
+      delete: 'Delete',
+      cancel: 'Cancel',
+      pin: 'Pin to Widget',
+      unpin: 'Unpin',
+      pinHint: 'Pin: the Notes Widget shows this Note',
+      unpinHint: 'Unpin: the Notes Widget shows the most recently edited Note',
+      note: 'Note',
+      placeholder: 'Start writing. Markdown works: # heading, **bold**, - list, `code`',
+      preview: 'Preview',
+      previewEmpty: 'The preview appears here as you write.',
+      none: 'Write ideas, snippets and meeting notes in Markdown.',
+    },
+    de: {
+      notes: 'Notizen',
+      new: 'Neue Notiz',
+      pinnedPrefix: 'Angeheftet, ',
+      confirmDelete: (title) => `„${title}“ löschen?`,
+      delete: 'Löschen',
+      cancel: 'Abbrechen',
+      pin: 'Ans Widget heften',
+      unpin: 'Lösen',
+      pinHint: 'Anheften: Das Notizen-Widget zeigt diese Notiz',
+      unpinHint: 'Lösen: Das Notizen-Widget zeigt die zuletzt bearbeitete Notiz',
+      note: 'Notiz',
+      placeholder: 'Einfach losschreiben. Markdown geht auch: # Überschrift, **fett**, - Liste',
+      preview: 'Vorschau',
+      previewEmpty: 'Hier erscheint die Vorschau, während du schreibst.',
+      none: 'Halte Ideen, Listen und Gedanken in Notizen fest.',
+    },
+  });
   private readonly injector = inject(Injector);
   private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
 
@@ -316,12 +353,12 @@ export class NotesApp {
     afterNextRender(() => this.editor()?.nativeElement.focus(), { injector: this.injector });
   }
 
-  /** Asks before deleting a Note with text in it. An empty Note goes straight away. */
   /** Pins the Note to the Notes Widget, or unpins it. */
   protected setPinned(note: ListedNote, pinned: boolean): void {
     this.webos.send((core) => (pinned ? core.notes.pin(note.id) : core.notes.unpin()));
   }
 
+  /** Asks before deleting a Note with text in it. An empty Note goes straight away. */
   protected askToDelete(note: ListedNote): void {
     if (this.draft().trim()) this.confirmingDelete.set(true);
     else this.remove(note);

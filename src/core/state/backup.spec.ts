@@ -152,9 +152,9 @@ describe('Backup', () => {
     const before = everything(webos);
     const stored = await storage.read();
 
-    const result = webos.backup.import(backupWith({ schemaVersion: 32 }));
+    const result = webos.backup.import(backupWith({ schemaVersion: 33 }));
 
-    await expect(result).rejects.toThrow('This file comes from a newer webOS (schema version 32, this build knows 31).');
+    await expect(result).rejects.toThrow('This file comes from a newer webOS (schema version 33, this build knows 32).');
     expect(everything(webos)).toEqual(before);
     expect(await storage.read()).toEqual(stored);
   });

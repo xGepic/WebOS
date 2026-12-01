@@ -1,4 +1,5 @@
-import { MINUTE_MS, formatTime, isTimeZone, wallClock } from '../format';
+import { MINUTE_MS, formatHour, formatTime, isTimeZone, wallClock } from '../format';
+import { texts, type Language } from '../language';
 import { isFiniteNumber, isRecord } from '../guards';
 
 /**
@@ -136,17 +137,56 @@ const FORECAST_HOURS = 24;
 /** How far ahead Rain Ahead looks. */
 const AHEAD_HOURS = 12;
 
-const conditionLabels: Record<WeatherCondition, string> = {
-  clear: 'Clear',
-  'partly-cloudy': 'Partly cloudy',
-  cloudy: 'Cloudy',
-  fog: 'Fog',
-  drizzle: 'Drizzle',
-  rain: 'Rain',
-  snow: 'Snow',
-  showers: 'Showers',
-  thunderstorm: 'Thunderstorm',
-};
+const weatherText = texts({
+  en: {
+    conditions: {
+      clear: 'Clear',
+      'partly-cloudy': 'Partly cloudy',
+      cloudy: 'Cloudy',
+      fog: 'Fog',
+      drizzle: 'Drizzle',
+      rain: 'Rain',
+      snow: 'Snow',
+      showers: 'Showers',
+      thunderstorm: 'Thunderstorm',
+    } as Record<WeatherCondition, string>,
+    /** Sunday first, as `Date.getDay` counts. */
+    weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as readonly string[],
+    /** A short weekday: "Mon". */
+    shortDay: (weekday: string) => weekday.slice(0, 3),
+    today: 'Today',
+    rain: 'Rain',
+    snow: 'Snow',
+    tomorrow: (time: string) => `${time} tomorrow`,
+    until: (fall: string, time: string) => `${fall} until ${time}`,
+    throughout: (fall: string, hours: number) => `${fall} for the next ${hours} hours`,
+    from: (fall: string, time: string) => `${fall} from ${time}`,
+    dry: (hours: number) => `Dry for the next ${hours} hours`,
+  },
+  de: {
+    conditions: {
+      clear: 'Klar',
+      'partly-cloudy': 'Teilweise bewölkt',
+      cloudy: 'Bewölkt',
+      fog: 'Nebel',
+      drizzle: 'Nieselregen',
+      rain: 'Regen',
+      snow: 'Schnee',
+      showers: 'Regenschauer',
+      thunderstorm: 'Gewitter',
+    },
+    weekdays: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+    shortDay: (weekday) => weekday.slice(0, 2),
+    today: 'Heute',
+    rain: 'Regen',
+    snow: 'Schnee',
+    tomorrow: (time) => `morgen ${time}`,
+    until: (fall, time) => `${fall} bis ${time}`,
+    throughout: (fall, hours) => `${fall} in den nächsten ${hours} Stunden`,
+    from: (fall, time) => `${fall} ab ${time}`,
+    dry: (hours) => `Trocken in den nächsten ${hours} Stunden`,
+  },
+});
 
 /** The condition for a WMO weather interpretation code, as Open-Meteo reports them. */
 function conditionFor(code: number): WeatherCondition {
@@ -178,8 +218,8 @@ export function forecastUrl(city: WeatherCity): string {
 }
 
 /** The geocoding request that finds cities matching what the user typed. */
-export function citySearchUrl(query: string): string {
-  const params = new URLSearchParams({ name: query.trim(), count: String(MAX_CITIES), language: 'en', format: 'json' });
+export function citySearchUrl(query: string, language: Language): string {
+  const params = new URLSearchParams({ name: query.trim(), count: String(MAX_CITIES), language, format: 'json' });
   return `https://geocoding-api.open-meteo.com/v1/search?${params}`;
 }
 
@@ -240,7 +280,6 @@ function parseDays(daily: Record<string, unknown>): ForecastDay[] {
   return days;
 }
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** The city's time zone if the browser knows it; otherwise undefined, for local time. */
 function zoneOf(city: WeatherCity): string | undefined {
@@ -255,9 +294,9 @@ function dateIn(city: WeatherCity, time: Date): string {
 }
 
 /** What falls in an hour of the condition, if anything: snow, or rain for drizzle, showers and storms too. */
-function fallOf(condition: WeatherCondition): 'Rain' | 'Snow' | undefined {
-  if (condition === 'snow') return 'Snow';
-  return condition === 'drizzle' || condition === 'rain' || condition === 'showers' || condition === 'thunderstorm' ? 'Rain' : undefined;
+function fallOf(condition: WeatherCondition): 'rain' | 'snow' | undefined {
+  if (condition === 'snow') return 'snow';
+  return condition === 'drizzle' || condition === 'rain' || condition === 'showers' || condition === 'thunderstorm' ? 'rain' : undefined;
 }
 
 /**
@@ -265,44 +304,46 @@ function fallOf(condition: WeatherCondition): 'Rain' | 'Snow' | undefined {
  * stops. Otherwise: when it starts. Neither in the next 12 hours: dry, but only
  * when the hours reach that far. A time on a later day in the city says so.
  */
-function rainAhead(city: WeatherCity, hours: readonly ForecastHour[], now: Date): string | undefined {
+function rainAhead(city: WeatherCity, hours: readonly ForecastHour[], now: Date, language: Language): string | undefined {
+  const words = weatherText(language);
   const end = now.getTime() + AHEAD_HOURS * HOUR_MS;
   const ahead = hours.filter((hour) => hour.time + HOUR_MS > now.getTime() && hour.time < end);
   const reachesEnd = ahead.length > 0 && ahead[ahead.length - 1].time + HOUR_MS >= end;
   const today = dateIn(city, now);
   const at = (time: number) => {
-    // "9 PM": an hour on the hour needs no minutes. A city half an hour off keeps them, "9:30 PM".
-    const shown = formatTime(new Date(time), zoneOf(city)).replace(':00 ', ' ');
-    return dateIn(city, new Date(time)) === today ? shown : `${shown} tomorrow`;
+    // "9 PM" or "21 Uhr": an hour on the hour needs no minutes. A city half an hour off keeps them, "9:30 PM".
+    const shown = formatHour(new Date(time), language, zoneOf(city));
+    return dateIn(city, new Date(time)) === today ? shown : words.tomorrow(shown);
   };
-  const falling = ahead[0] && ahead[0].time <= now.getTime() ? fallOf(ahead[0].condition) : undefined;
-  if (falling) {
+  const fall = ahead[0] && ahead[0].time <= now.getTime() ? fallOf(ahead[0].condition) : undefined;
+  if (fall) {
     const stops = ahead.find((hour) => !fallOf(hour.condition));
-    if (stops) return `${falling} until ${at(stops.time)}`;
-    return reachesEnd ? `${falling} for the next ${AHEAD_HOURS} hours` : undefined;
+    if (stops) return words.until(words[fall], at(stops.time));
+    return reachesEnd ? words.throughout(words[fall], AHEAD_HOURS) : undefined;
   }
   const starts = ahead.find((hour) => fallOf(hour.condition));
-  if (starts) return `${fallOf(starts.condition)} from ${at(starts.time)}`;
-  return reachesEnd ? `Dry for the next ${AHEAD_HOURS} hours` : undefined;
+  if (starts) return words.from(words[fallOf(starts.condition)!], at(starts.time));
+  return reachesEnd ? words.dry(AHEAD_HOURS) : undefined;
 }
 
 /** The stored Forecast from the city's today on, as the Widget shows it. Days already past, in an old report, are left out. */
-function forecastView(city: WeatherCity, days: readonly ForecastDay[], now: Date): ForecastDayView[] {
+function forecastView(city: WeatherCity, days: readonly ForecastDay[], now: Date, language: Language): ForecastDayView[] {
   const today = dateIn(city, now);
+  const words = weatherText(language);
   return days
     .filter((day) => day.date >= today)
     .map((day) => {
       const [year, month, date] = day.date.split('-').map(Number);
-      const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, date)).getUTCDay()];
+      const weekday = words.weekdays[new Date(Date.UTC(year, month - 1, date)).getUTCDay()];
       const rainChance = day.rainChance === undefined ? 0 : Math.round(day.rainChance / 10) * 10;
       return {
         date: day.date,
-        day: day.date === today ? 'Today' : weekday.slice(0, 3),
-        dayName: day.date === today ? 'Today' : weekday,
+        day: day.date === today ? words.today : words.shortDay(weekday),
+        dayName: day.date === today ? words.today : weekday,
         high: Math.round(day.high),
         low: Math.round(day.low),
         condition: day.condition,
-        label: conditionLabels[day.condition],
+        label: words.conditions[day.condition],
         rainChance: rainChance >= SHOW_RAIN_FROM ? rainChance : undefined,
       };
     });
@@ -365,7 +406,7 @@ export const isDue = (report: WeatherReport | null, now: number) =>
 export function weatherView(
   city: WeatherCity | null,
   report: WeatherReport | null,
-  { failed, now }: { failed: boolean; now: Date },
+  { failed, now, language }: { failed: boolean; now: Date; language: Language },
 ): WeatherView {
   if (!city) return { status: 'no-city' };
   if (!report) return { status: failed ? 'unavailable' : 'loading', city: city.name };
@@ -376,10 +417,10 @@ export function weatherView(
     high: Math.round(report.high),
     low: Math.round(report.low),
     condition: report.condition,
-    label: conditionLabels[report.condition],
+    label: weatherText(language).conditions[report.condition],
     isDay: report.isDay,
-    updatedAt: now.getTime() - report.fetchedAt > SAY_WHEN_AFTER_MS ? formatTime(new Date(report.fetchedAt)) : undefined,
-    days: forecastView(city, report.days ?? [], now),
-    ahead: rainAhead(city, report.hours ?? [], now),
+    updatedAt: now.getTime() - report.fetchedAt > SAY_WHEN_AFTER_MS ? formatTime(new Date(report.fetchedAt), language) : undefined,
+    days: forecastView(city, report.days ?? [], now, language),
+    ahead: rainAhead(city, report.hours ?? [], now, language),
   };
 }

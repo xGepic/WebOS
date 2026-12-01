@@ -1,4 +1,24 @@
 import { DAY_MS, MINUTE_MS, formatDuration, formatTime, wallClock } from '../format';
+import { texts, type Language } from '../language';
+
+const text = texts({
+  en: {
+    same: 'Same as yesterday',
+    longer: (by: string) => `${by} longer than yesterday`,
+    shorter: (by: string) => `${by} shorter than yesterday`,
+    sunriseIn: (inTime: string) => `Sunrise in ${inTime}`,
+    sunsetIn: (inTime: string) => `Sunset in ${inTime}`,
+    sunriseTomorrow: (at: string) => `Sunrise tomorrow at ${at}`,
+  },
+  de: {
+    same: 'Gleich lang wie gestern',
+    longer: (by) => `${by} länger als gestern`,
+    shorter: (by) => `${by} kürzer als gestern`,
+    sunriseIn: (inTime) => `Sonnenaufgang in ${inTime}`,
+    sunsetIn: (inTime) => `Sonnenuntergang in ${inTime}`,
+    sunriseTomorrow: (at) => `Sonnenaufgang morgen um ${at}`,
+  },
+});
 import type { WeatherCity } from './weather';
 
 /**
@@ -76,7 +96,8 @@ function cityDay(now: Date, timeZone: string | undefined, offset: number) {
  * of day there, in the city's time when its time zone is known (local time
  * otherwise).
  */
-export function sunView(city: WeatherCity | null, now: Date): SunView {
+export function sunView(city: WeatherCity | null, now: Date, language: Language): SunView {
+  const words = text(language);
   if (!city) return { status: 'no-city' };
   const { latitude, longitude, timeZone } = city;
   const on = (offset: number) => {
@@ -90,23 +111,22 @@ export function sunView(city: WeatherCity | null, now: Date): SunView {
   const length = (today.sunset - today.sunrise) / MINUTE_MS;
   const yesterday = on(-1);
   const difference = yesterday.kind === 'day' ? Math.round(length - (yesterday.sunset - yesterday.sunrise) / MINUTE_MS) : 0;
-  const change =
-    difference === 0 ? 'Same as yesterday' : `${formatDuration(difference)} ${difference > 0 ? 'longer' : 'shorter'} than yesterday`;
+  const change = difference === 0 ? words.same : words[difference > 0 ? 'longer' : 'shorter'](formatDuration(difference));
 
   let next: string;
-  if (at < today.sunrise) next = `Sunrise in ${formatDuration((today.sunrise - at) / MINUTE_MS)}`;
-  else if (at < today.sunset) next = `Sunset in ${formatDuration((today.sunset - at) / MINUTE_MS)}`;
+  if (at < today.sunrise) next = words.sunriseIn(formatDuration((today.sunrise - at) / MINUTE_MS));
+  else if (at < today.sunset) next = words.sunsetIn(formatDuration((today.sunset - at) / MINUTE_MS));
   else {
     const tomorrow = on(1);
-    next = tomorrow.kind === 'day' ? `Sunrise tomorrow at ${formatTime(new Date(tomorrow.sunrise), timeZone)}` : '';
+    next = tomorrow.kind === 'day' ? words.sunriseTomorrow(formatTime(new Date(tomorrow.sunrise), language, timeZone)) : '';
   }
 
   return {
     status: 'ready',
     city: city.name,
     kind: 'day',
-    sunrise: formatTime(new Date(today.sunrise), timeZone),
-    sunset: formatTime(new Date(today.sunset), timeZone),
+    sunrise: formatTime(new Date(today.sunrise), language, timeZone),
+    sunset: formatTime(new Date(today.sunset), language, timeZone),
     dayLength: formatDuration(length),
     change,
     progress: (at - today.sunrise) / (today.sunset - today.sunrise),

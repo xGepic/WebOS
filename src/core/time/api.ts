@@ -1,5 +1,6 @@
 import { FetchError, type CalendarServer } from '../edges';
 import { formatDate, formatTime } from '../format';
+import { languageOf } from '../language';
 import { createRefresher } from '../refresher';
 import type { WeatherCity } from '../sky/weather';
 import type { Store } from '../store';
@@ -13,7 +14,7 @@ import * as worldClock from './world-clock';
 
 export interface TimeApi {
   readonly clock: {
-    /** The current time in 12-hour format, e.g. "9:05 AM". */
+    /** The current time, e.g. "9:05 AM", or "9:05" on the 24-hour clock in German. */
     time(): string;
     /** Today's date, e.g. "Thursday, November 12". */
     date(): string;
@@ -115,6 +116,7 @@ export interface TimeApi {
 export function createTime(store: Store, server?: CalendarServer): TimeApi {
   const { clock } = store;
   const state = store.state;
+  const language = () => languageOf(state().language);
 
   const sync = createRefresher(store, {
     source: (current) => (server ? (current.appleCalendar.account ?? undefined) : undefined),
@@ -177,7 +179,7 @@ export function createTime(store: Store, server?: CalendarServer): TimeApi {
     const holidayDays = new Map<string, string>();
     const bridgeDays = new Map<string, number>();
     for (const year of calendar.yearsShown(clock.now(), offset)) {
-      for (const holiday of holidays.holidays(year)) holidayDays.set(holiday.date, holiday.name);
+      for (const holiday of holidays.holidays(year, language())) holidayDays.set(holiday.date, holiday.name);
       for (const bridge of holidays.bridgeDays(year)) bridgeDays.set(bridge.date, bridge.days);
     }
     const countdownDays = new Map<string, string[]>();
@@ -189,29 +191,29 @@ export function createTime(store: Store, server?: CalendarServer): TimeApi {
 
   /** The Day View of `date`, with its holiday and Countdowns. */
   const day = (date: string) => {
-    const details = calendar.describeDay(date, clock.now());
+    const details = calendar.describeDay(date, clock.now(), language());
     if (!details) return undefined;
-    const holiday = holidays.holidays(Number(date.slice(0, 4))).find((candidate) => candidate.date === date)?.name;
+    const holiday = holidays.holidays(Number(date.slice(0, 4)), language()).find((candidate) => candidate.date === date)?.name;
     const bridge = holidays.bridgeDays(Number(date.slice(0, 4))).find((candidate) => candidate.date === date);
     const countdowns = state()
       .countdowns.filter((candidate) => candidate.date === date)
       .map((candidate) => candidate.title)
       .sort((a, b) => a.localeCompare(b));
     const { appleCalendar } = state();
-    return dayView.dayView(date, clock.now(), {
+    return dayView.dayView(date, clock.now(), language(), {
       week: details.week,
       holiday,
       bridge,
       countdowns,
-      events: apple.eventsOn(appleCalendar, date),
-      notice: apple.eventsNotice(appleCalendar, date, { problem: sync.problem(), now: clock.now() }),
+      events: apple.eventsOn(appleCalendar, date, language()),
+      notice: apple.eventsNotice(appleCalendar, date, { problem: sync.problem(), now: clock.now(), language: language() }),
     });
   };
 
   return {
     clock: {
-      time: () => formatTime(clock.now()),
-      date: () => formatDate(clock.now()),
+      time: () => formatTime(clock.now(), language()),
+      date: () => formatDate(clock.now(), language()),
       hands: () => clockHands(clock.now()),
       face: () => clockFaceOf(state().clockFace),
       async setFace(face) {
@@ -220,18 +222,18 @@ export function createTime(store: Store, server?: CalendarServer): TimeApi {
       },
     },
     calendar: {
-      month: (offset = 0) => calendar.monthView(clock.now(), offset, marksFor(offset)),
-      describe: (date) => calendar.describeDay(date, clock.now()),
+      month: (offset = 0) => calendar.monthView(clock.now(), language(), offset, marksFor(offset)),
+      describe: (date) => calendar.describeDay(date, clock.now(), language()),
       day,
-      nextEvent: () => apple.nextEvent(state().appleCalendar, clock.now()),
-      comingUp: () => apple.comingUp(state().appleCalendar, clock.now()),
+      nextEvent: () => apple.nextEvent(state().appleCalendar, clock.now(), language()),
+      comingUp: () => apple.comingUp(state().appleCalendar, clock.now(), language()),
       addDays: calendar.addDays,
       addMonths: calendar.addMonths,
       offsetOf: (date) => calendar.monthOffset(date, clock.now()),
       today: () => calendar.isoDate(clock.now()),
     },
     appleCalendar: {
-      status: () => apple.appleCalendarStatus(state().appleCalendar, { syncing, problem: sync.problem(), now: clock.now() }),
+      status: () => apple.appleCalendarStatus(state().appleCalendar, { syncing, problem: sync.problem(), now: clock.now(), language: language() }),
       async connect(appleId, password) {
         const account = { appleId: appleId.trim(), password: password.trim() };
         if (!server || !account.appleId || !account.password) return 'refused';
@@ -260,7 +262,7 @@ export function createTime(store: Store, server?: CalendarServer): TimeApi {
     },
     countdowns: {
       list: () => [...state().countdowns].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title)),
-      shown: () => countdown.shown(state().countdowns, clock.now()),
+      shown: () => countdown.shown(state().countdowns, clock.now(), language()),
       async add(input) {
         const id = crypto.randomUUID();
         return (await commitCountdowns(countdown.addCountdown(state().countdowns, id, input, clock.now()))) ? id : undefined;
@@ -271,7 +273,7 @@ export function createTime(store: Store, server?: CalendarServer): TimeApi {
       },
     },
     worldClock: {
-      view: () => worldClock.worldClockView(state().worldClocks, clock.now()),
+      view: () => worldClock.worldClockView(state().worldClocks, clock.now(), language()),
       add: (city) =>
         commitWorldClocks(
           city.timeZone

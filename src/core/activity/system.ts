@@ -1,16 +1,15 @@
 import type { NetworkReading, SystemSample } from '../edges';
+import { texts, type Language } from '../language';
 
 /** The parts the System Widget can show, in the order it shows them. */
 export const SYSTEM_PARTS = ['cpu', 'memory', 'processor', 'network'] as const;
 export type SystemPart = (typeof SYSTEM_PARTS)[number];
 
 /** What Settings calls each part. */
-const PART_NAMES: Record<SystemPart, string> = {
-  cpu: 'CPU use',
-  memory: 'Memory',
-  processor: 'Processor name',
-  network: 'Network',
-};
+const partNames = texts<Record<SystemPart, string>>({
+  en: { cpu: 'CPU use', memory: 'Memory', processor: 'Processor name', network: 'Network' },
+  de: { cpu: 'CPU-Auslastung', memory: 'Arbeitsspeicher', processor: 'Prozessorname', network: 'Netzwerk' },
+});
 
 /** A part as Settings lists it. */
 export interface SystemPartChoice {
@@ -92,8 +91,8 @@ export function usageView(readings: SystemReadings, available: boolean): UsageVi
 }
 
 /** The parts as Settings lists them, with whether each is shown. Parts not in `hidden` are shown, including ones added later. */
-export function partChoices(hidden: readonly string[]): SystemPartChoice[] {
-  return SYSTEM_PARTS.map((part) => ({ part, name: PART_NAMES[part], shown: !hidden.includes(part) }));
+export function partChoices(hidden: readonly string[], language: Language): SystemPartChoice[] {
+  return SYSTEM_PARTS.map((part) => ({ part, name: partNames(language)[part], shown: !hidden.includes(part) }));
 }
 
 /** Whether each part is shown. */

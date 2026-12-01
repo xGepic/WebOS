@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { prefersReducedMotion, springTo } from '../../motion/springs';
 import { DesktopEditor } from '../desktop/desktop-editor';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WindowState } from '../window/window-state';
 import { AppIcon } from './app-icon';
@@ -46,7 +47,7 @@ const MAGNIFICATION_RANGE = 150;
   },
   template: `
     @if (editor.editing()) {
-      <button #done type="button" class="done" (click)="editor.exit()">Done</button>
+      <button #done type="button" class="done" (click)="editor.exit()">{{ t().done }}</button>
     } @else {
       @for (app of dockedApps(); track app.id) {
         <span class="slot">
@@ -54,9 +55,9 @@ const MAGNIFICATION_RANGE = 150;
             #appIcon
             type="button"
             class="icon"
-            [attr.aria-label]="app.name"
+            [attr.aria-label]="webos.appName(app.id)"
             [attr.aria-current]="window.app() === app.id ? 'true' : null"
-            [title]="app.name"
+            [title]="webos.appName(app.id)"
             (click)="window.toggle(app.id)"
           >
             <webos-app-icon [app]="app.id" />
@@ -147,6 +148,7 @@ export class Dock {
   protected readonly webos = inject(WebOSCore);
   protected readonly window = inject(WindowState);
   protected readonly editor = inject(DesktopEditor);
+  protected readonly t = localized({ en: { done: 'Done' }, de: { done: 'Fertig' } });
   /** The App icons, in Dock order. */
   private readonly icons = viewChildren<ElementRef<HTMLButtonElement>>('appIcon');
   protected readonly dockedApps = computed(() => this.webos.dockedApps() ?? []);

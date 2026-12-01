@@ -74,7 +74,7 @@ describe('developer tools', () => {
     const migrated = await setUp(createMemoryStorage({ ...v29, schemaVersion: 29 }));
 
     expect(migrated.webos.developerTools.shown()).toBe(true);
-    expect(await migrated.storage.read()).toMatchObject({ schemaVersion: 31, developerTools: true });
+    expect(await migrated.storage.read()).toMatchObject({ schemaVersion: 32, developerTools: true });
   });
 });
 

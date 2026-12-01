@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { describeCity, type WeatherCity } from '../../../core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 
 /**
@@ -24,11 +25,11 @@ import { WebOSCore } from '../../webos-core';
           [id]="inputId()"
           [placeholder]="placeholder()"
         />
-        <button type="submit" class="button" [disabled]="searching()">Search</button>
+        <button type="submit" class="button" [disabled]="searching()">{{ t().search }}</button>
       </div>
     </form>
     @if (matches().length) {
-      <ul class="matches" aria-label="Matching cities">
+      <ul class="matches" [attr.aria-label]="t().matches">
         @for (city of matches(); track $index) {
           <li>
             <button type="button" class="match" [disabled]="!selectable()(city)" (click)="choose(city); query.value = ''">
@@ -46,6 +47,20 @@ import { WebOSCore } from '../../webos-core';
 })
 export class CitySearch {
   private readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      search: 'Search',
+      matches: 'Matching cities',
+      none: (typed: string) => `No city called “${typed}” was found.`,
+      failed: "Couldn't search right now. Check your connection and try again.",
+    },
+    de: {
+      search: 'Suchen',
+      matches: 'Passende Städte',
+      none: (typed) => `Keine Stadt namens „${typed}“ gefunden.`,
+      failed: 'Die Suche hat gerade nicht geklappt. Prüfe deine Verbindung und versuch es noch einmal.',
+    },
+  });
   readonly inputId = input.required<string>();
   readonly label = input.required<string>();
   readonly placeholder = input('');
@@ -69,9 +84,9 @@ export class CitySearch {
     try {
       const cities = await this.webos.searchCities(typed);
       this.matches.set(cities);
-      if (!cities.length) this.message.set(`No city called “${typed}” was found.`);
+      if (!cities.length) this.message.set(this.t().none(typed));
     } catch {
-      this.message.set("Couldn't search right now. Check your connection and try again.");
+      this.message.set(this.t().failed);
     } finally {
       this.searching.set(false);
     }

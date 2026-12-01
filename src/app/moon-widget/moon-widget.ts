@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { WidgetSize } from '../../core';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 
 /** The disc's centre and radius, in the SVG's own units. */
@@ -25,14 +26,14 @@ const R = 44;
         </svg>
         <div class="text">
           <p class="name">{{ moon.name }}</p>
-          <p class="lit-share">{{ percent(moon.illumination) }}% lit</p>
+          <p class="lit-share">{{ t().lit(percent(moon.illumination)) }}</p>
           <dl>
             <div>
-              <dt>Full</dt>
+              <dt>{{ t().full }}</dt>
               <dd>{{ moon.nextFull.label }} <span class="relative">· {{ moon.nextFull.relative }}</span></dd>
             </div>
             <div>
-              <dt>New</dt>
+              <dt>{{ t().new }}</dt>
               <dd>{{ moon.nextNew.label }} <span class="relative">· {{ moon.nextNew.relative }}</span></dd>
             </div>
           </dl>
@@ -45,6 +46,10 @@ const R = 44;
 export class MoonWidget {
   protected readonly webos = inject(WebOSCore);
   readonly size = input.required<WidgetSize>();
+  protected readonly t = localized({
+    en: { lit: (percent: number) => `${percent}% lit`, full: 'Full', new: 'New' },
+    de: { lit: (percent) => `${percent}% beleuchtet`, full: 'Vollmond', new: 'Neumond' },
+  });
   protected readonly c = C;
   protected readonly r = R;
 

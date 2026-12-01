@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, injec
 import type { NextEvent } from '../../core';
 import { AmbientMode } from '../ambient/ambient-mode';
 import { DesktopEditor } from '../desktop/desktop-editor';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WindowState } from '../window/window-state';
 
 /**
  * The Menu Bar across the top: the webOS mark, which opens About webOS, and
- * the open App's name on the left; the Next Event and the 12-hour time on the
+ * the open App's name on the left; the Next Event and the time on the
  * right. Clicking the time starts Ambient mode. In Edit Mode it offers the hidden Widgets; "Done" is in the Dock.
  * Searching is the Search Widget's job.
  */
@@ -16,7 +17,7 @@ import { WindowState } from '../window/window-state';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'material material-bar', role: 'banner' },
   template: `
-    <button #mark type="button" class="mark" title="About webOS" (click)="window.toggle('about')">
+    <button #mark type="button" class="mark" [title]="webos.appName('about')" (click)="window.toggle('about')">
       <!-- The webOS mark: an eclipse, after the wallpaper. Original artwork. -->
       <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
         <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" />
@@ -25,14 +26,14 @@ import { WindowState } from '../window/window-state';
       webOS
     </button>
     @if (editor.editing()) {
-      <span class="app-name">Editing Desktop</span>
+      <span class="app-name">{{ t().editing }}</span>
       @if (hidden().length) {
-        <span class="hidden-label">Hidden:</span>
+        <span class="hidden-label">{{ t().hidden }}</span>
         @for (widget of hidden(); track widget) {
           <button
             type="button"
             class="chip"
-            [attr.aria-label]="'Show the ' + webos.widgetName(widget) + ' Widget'"
+            [attr.aria-label]="t().show(webos.widgetName(widget))"
             (click)="editor.show(widget)"
           >
             + {{ webos.widgetName(widget) }}
@@ -53,7 +54,7 @@ import { WindowState } from '../window/window-state';
         <span class="event-when">{{ event.when }}</span>
       </span>
     }
-    <button type="button" class="time" title="Ambient mode" (click)="ambient.start()">
+    <button type="button" class="time" [title]="t().ambient" (click)="ambient.start()">
       <time>{{ webos.time() }}</time>
     </button>
   `,
@@ -175,6 +176,20 @@ export class MenuBar {
   protected readonly editor = inject(DesktopEditor);
   protected readonly ambient = inject(AmbientMode);
   protected readonly hidden = computed(() => this.webos.hiddenWidgets() ?? []);
+  protected readonly t = localized({
+    en: {
+      editing: 'Editing Desktop',
+      hidden: 'Hidden:',
+      show: (widget: string) => `Show the ${widget} Widget`,
+      ambient: 'Ambient mode',
+    },
+    de: {
+      editing: 'Schreibtisch bearbeiten',
+      hidden: 'Ausgeblendet:',
+      show: (widget) => `Widget „${widget}“ einblenden`,
+      ambient: 'Ruhemodus',
+    },
+  });
   private readonly mark = viewChild.required<ElementRef<HTMLButtonElement>>('mark');
 
   constructor() {

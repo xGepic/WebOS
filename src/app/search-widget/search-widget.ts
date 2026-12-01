@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { webSearchUrl } from '../../core';
+import { localized } from '../i18n';
 import { openInBackgroundTab, openInThisTab } from '../../edges/tabs';
 
 /**
@@ -19,13 +20,13 @@ import { openInBackgroundTab, openInThisTab } from '../../edges/tabs';
         <circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" stroke-width="1.75" />
         <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
       </svg>
-      <label class="visually-hidden" for="search-widget-field">Search DuckDuckGo</label>
+      <label class="visually-hidden" for="search-widget-field">{{ t().search }}</label>
       <input
         #field
         id="search-widget-field"
         class="field"
         type="search"
-        placeholder="Search DuckDuckGo"
+        [placeholder]="t().search"
         autocomplete="off"
         spellcheck="false"
         enterkeyhint="search"
@@ -83,6 +84,8 @@ import { openInBackgroundTab, openInThisTab } from '../../edges/tabs';
   `,
 })
 export class SearchWidget {
+  protected readonly t = localized({ en: { search: 'Search DuckDuckGo' }, de: { search: 'Mit DuckDuckGo suchen' } });
+
   /** Enter: the results in this tab. Nothing happens for an empty field. */
   protected search(field: HTMLInputElement, event: Event): void {
     event.preventDefault();

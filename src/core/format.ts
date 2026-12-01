@@ -1,3 +1,5 @@
+import { localeOf, texts, type Language } from './language';
+
 /** A minute, in milliseconds. */
 export const MINUTE_MS = 60_000;
 /** A day of 24 hours, in milliseconds. A calendar day across a daylight-saving change is an hour shorter or longer. */
@@ -6,16 +8,29 @@ export const DAY_MS = 86_400_000;
 /** 12-hour clock time, optionally with seconds. Built by hand so the space before AM/PM is always a plain one. */
 function clockTime(time: Date, { seconds = false } = {}): string {
   const second = seconds ? ':' + String(time.getSeconds()).padStart(2, '0') : '';
-  return formatWallTime({ hours: time.getHours(), minutes: time.getMinutes() }, second);
+  return formatWallTime({ hours: time.getHours(), minutes: time.getMinutes() }, 'en', second);
 }
 
-function formatWallTime({ hours, minutes }: Pick<WallClock, 'hours' | 'minutes'>, seconds = ''): string {
-  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')}${seconds} ${hours < 12 ? 'AM' : 'PM'}`;
+/** "9:05 AM" in English; in German the 24-hour clock, "9:05" and "21:05". Built by hand so the space before AM/PM is always a plain one. */
+function formatWallTime({ hours, minutes }: Pick<WallClock, 'hours' | 'minutes'>, language: Language, seconds = ''): string {
+  const minute = String(minutes).padStart(2, '0');
+  if (language === 'de') return `${hours}:${minute}${seconds}`;
+  return `${hours % 12 || 12}:${minute}${seconds} ${hours < 12 ? 'AM' : 'PM'}`;
 }
 
-/** 12-hour time, e.g. "9:05 AM": local time, or the wall-clock time in `timeZone` (an IANA name) when given. */
-export function formatTime(time: Date, timeZone?: string): string {
-  return timeZone ? formatWallTime(wallClock(time, timeZone)) : clockTime(time);
+/**
+ * Clock time, e.g. "9:05 AM", or "21:05" in German: local time, or the
+ * wall-clock time in `timeZone` (an IANA name) when given.
+ */
+export function formatTime(time: Date, language: Language, timeZone?: string): string {
+  return formatWallTime(timeZone ? wallClock(time, timeZone) : { hours: time.getHours(), minutes: time.getMinutes() }, language);
+}
+
+/** A whole hour as Rain Ahead says it: "3 PM", or "15 Uhr" in German. Other times as `formatTime`. */
+export function formatHour(time: Date, language: Language, timeZone?: string): string {
+  const { hours, minutes } = timeZone ? wallClock(time, timeZone) : { hours: time.getHours(), minutes: time.getMinutes() };
+  if (minutes) return formatTime(time, language, timeZone);
+  return language === 'de' ? `${hours} Uhr` : `${hours % 12 || 12} ${hours < 12 ? 'AM' : 'PM'}`;
 }
 
 /** What a wall clock in some time zone shows at a moment. `month` is 0-based, like `Date`'s. */
@@ -78,7 +93,7 @@ export function utcOffsetMinutes(time: Date, timeZone?: string): number {
   return Math.round((asUtc - Math.floor(time.getTime() / MINUTE_MS) * MINUTE_MS) / MINUTE_MS);
 }
 
-/** A length of time in whole minutes, e.g. "9 h 41 min", "5 h", "12 min". */
+/** A length of time in whole minutes, e.g. "9 h 41 min", "5 h", "12 min", the same in German. */
 export function formatDuration(totalMinutes: number): string {
   const minutes = Math.round(Math.abs(totalMinutes));
   const hours = Math.floor(minutes / 60);
@@ -87,24 +102,32 @@ export function formatDuration(totalMinutes: number): string {
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
 
-const dateFormat = new Intl.DateTimeFormat('en-US', {
-  weekday: 'long',
-  month: 'long',
-  day: 'numeric',
-});
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
-/** Today's date, e.g. "Thursday, November 12". */
-export function formatDate(date: Date): string {
-  return dateFormat.format(date);
+/** Formats `date` in the language's locale with `options`, reusing the formatter. */
+export function formatInLocale(date: Date, language: Language, options: Intl.DateTimeFormatOptions): string {
+  const key = language + JSON.stringify(options);
+  let format = dateFormats.get(key);
+  if (!format) {
+    format = new Intl.DateTimeFormat(localeOf(language), options);
+    dateFormats.set(key, format);
+  }
+  return format.format(date);
 }
 
-const monthDay = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
-const monthDayYear = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-const shortDate = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+/** Today's date, e.g. "Thursday, November 12", or "Donnerstag, 12. November". */
+export function formatDate(date: Date, language: Language): string {
+  return formatInLocale(date, language, { weekday: 'long', month: 'long', day: 'numeric' });
+}
 
-/** A day as lists and headings name it, e.g. "Thu, Nov 12". */
-export function formatShortDate(date: Date): string {
-  return shortDate.format(date);
+/** A day as lists and headings name it, e.g. "Thu, Nov 12", or "Do., 12. Nov.". */
+export function formatShortDate(date: Date, language: Language): string {
+  return formatInLocale(date, language, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+/** A day with its year, e.g. "May 31, 2027", or "31. Mai 2027". */
+export function formatLongDate(date: Date, language: Language): string {
+  return formatInLocale(date, language, { month: 'long', day: 'numeric', year: 'numeric' });
 }
 
 /** Whole calendar days from `earlier` to `later`, in local time. */
@@ -114,18 +137,23 @@ function calendarDaysBetween(earlier: Date, later: Date): number {
   return Math.round((midnight(later) - midnight(earlier)) / DAY_MS);
 }
 
-/** When something happened, as a list shows it: "9:05 AM" today, then "Yesterday", "Nov 10", "Nov 10, 2025". */
-export function formatWhen(at: Date, now: Date): string {
+const yesterday = texts({ en: 'Yesterday', de: 'Gestern' });
+
+/**
+ * When something happened, as a list shows it: "9:05 AM" today, then
+ * "Yesterday", "Nov 10", "Nov 10, 2025"; in German "9:05", "Gestern", "10. Nov.", "10. Nov. 2025".
+ */
+export function formatWhen(at: Date, now: Date, language: Language): string {
   const days = calendarDaysBetween(at, now);
-  if (days <= 0) return formatTime(at);
-  if (days === 1) return 'Yesterday';
-  return at.getFullYear() === now.getFullYear() ? monthDay.format(at) : monthDayYear.format(at);
+  if (days <= 0) return formatTime(at, language);
+  if (days === 1) return yesterday(language);
+  return formatInLocale(at, language, { month: 'short', day: 'numeric', ...(at.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** A moment in local time, to the second, e.g. "Thu, Nov 12, 2026, 9:05:30 AM". */
+/** A moment in local time, to the second, e.g. "Thu, Nov 12, 2026, 9:05:30 AM". English only: Dev Utilities stays English. */
 export function formatDateTime(date: Date): string {
   const day = `${WEEKDAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
   return `${day}, ${clockTime(date, { seconds: true })}`;

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 
 /** Settings › Developer tools: whether Dev Utilities, the GitHub Widget and the rest of the developer tools are shown. Applied as it is chosen. */
@@ -7,15 +8,12 @@ import { WebOSCore } from '../../webos-core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="settings-developer-tools">
-      <h3 id="settings-developer-tools" class="section-heading">Developer tools</h3>
+      <h3 id="settings-developer-tools" class="section-heading">{{ t().heading }}</h3>
       <label class="toggle">
         <input type="checkbox" class="checkbox" [checked]="webos.developerTools()" (change)="setShown($event)" />
-        Show developer tools
+        {{ t().show }}
       </label>
-      <p class="hint">
-        Dev Utilities in the Dock, the GitHub Widget, opening Clips in Dev Utilities, and the data format in About
-        webOS. Turn them off if you aren't a developer.
-      </p>
+      <p class="hint">{{ t().hint }}</p>
     </section>
   `,
   styles: `
@@ -39,6 +37,20 @@ import { WebOSCore } from '../../webos-core';
 })
 export class DeveloperToolsSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      heading: 'Developer tools',
+      show: 'Show developer tools',
+      hint:
+        "Dev Utilities in the Dock, the GitHub Widget, opening Clips in Dev Utilities, and the data format in About webOS. Turn them off if you aren't a developer.",
+    },
+    de: {
+      heading: 'Entwicklerwerkzeuge',
+      show: 'Entwicklerwerkzeuge zeigen',
+      hint:
+        'Dev Utilities im Dock, das GitHub-Widget, das Öffnen von Einträgen in Dev Utilities und das Datenformat in „Über webOS“. Sie bleiben auf Englisch. Schalte sie aus, wenn du nicht programmierst.',
+    },
+  });
 
   protected setShown(event: Event): void {
     const shown = (event.target as HTMLInputElement).checked;

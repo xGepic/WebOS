@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import type { Wallpaper } from '../../../core';
+import { WALLPAPER_NAMES } from '../../i18n';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 
 /** Settings › Wallpaper: a preview of each Wallpaper to choose from, and whether it shows the weather. Applied as they are chosen. */
@@ -8,9 +10,9 @@ import { WebOSCore } from '../../webos-core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="settings-wallpaper">
-      <h3 id="settings-wallpaper" class="section-heading">Wallpaper</h3>
+      <h3 id="settings-wallpaper" class="section-heading">{{ t().heading }}</h3>
       <fieldset>
-        <legend class="visually-hidden">Wallpaper</legend>
+        <legend class="visually-hidden">{{ t().heading }}</legend>
         <div class="choices">
           @for (wallpaper of webos.wallpapers(); track wallpaper.id) {
             <label class="choice">
@@ -23,19 +25,16 @@ import { WebOSCore } from '../../webos-core';
                 (change)="choose(wallpaper.id)"
               />
               <span class="preview" [attr.data-wallpaper]="wallpaper.id" aria-hidden="true"></span>
-              {{ wallpaper.name }}
+              {{ t().names[wallpaper.id] }}
             </label>
           }
         </div>
       </fieldset>
       <label class="weather">
         <input type="checkbox" class="checkbox" [checked]="webos.showsWallpaperWeather()" (change)="setShowsWeather($event)" />
-        Show the weather
+        {{ t().weather }}
       </label>
-      <p class="hint">
-        Faint rain, snow or fog on the Wallpaper while your Weather city has it. Rain and snow stay off while
-        reduced motion is on.
-      </p>
+      <p class="hint">{{ t().hint }}</p>
     </section>
   `,
   styles: `
@@ -117,6 +116,20 @@ import { WebOSCore } from '../../webos-core';
 })
 export class WallpaperSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      heading: 'Wallpaper',
+      names: WALLPAPER_NAMES.en,
+      weather: 'Show the weather',
+      hint: 'Faint rain, snow or fog on the Wallpaper while your Weather city has it. Rain and snow stay off while reduced motion is on.',
+    },
+    de: {
+      heading: 'Hintergrund',
+      names: WALLPAPER_NAMES.de,
+      weather: 'Wetter zeigen',
+      hint: 'Leichter Regen, Schnee oder Nebel auf dem Hintergrund, solange es in deiner Wetter-Stadt so ist. Regen und Schnee bleiben aus, wenn „Bewegung reduzieren“ an ist.',
+    },
+  });
 
   protected choose(wallpaper: Wallpaper): void {
     this.webos.send((core) => core.wallpaper.choose(wallpaper));

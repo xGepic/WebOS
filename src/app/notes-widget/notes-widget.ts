@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MarkdownPreview } from '../apps/notes/markdown-preview';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WindowState } from '../window/window-state';
 
@@ -18,12 +19,12 @@ import { WindowState } from '../window/window-state';
     <h2 class="title-bar">{{ webos.widgetName('notes') }}</h2>
     @if (webos.widgetNote(); as note) {
       <!-- A click anywhere opens the Note; the Note stays scrollable above the control. -->
-      <button type="button" class="widget-open" [attr.aria-label]="'Open ' + note.title + ' in Notes'" (click)="open(note.id)"></button>
+      <button type="button" class="widget-open" [attr.aria-label]="t().open(note.title)" (click)="open(note.id)"></button>
       <webos-markdown-preview class="note widget-open-above" [markdown]="note.body" (click)="openUnlessLink(note.id, $event)" />
     } @else {
       <div class="widget-empty">
-        <p>Write a Note, and it shows here.</p>
-        <button type="button" class="button" (click)="create()">New Note</button>
+        <p>{{ t().empty }}</p>
+        <button type="button" class="button" (click)="create()">{{ t().new }}</button>
       </div>
     }
   `,
@@ -52,6 +53,10 @@ import { WindowState } from '../window/window-state';
 export class NotesWidget {
   protected readonly webos = inject(WebOSCore);
   private readonly window = inject(WindowState);
+  protected readonly t = localized({
+    en: { open: (title: string) => `Open ${title} in Notes`, empty: 'Write a Note, and it shows here.', new: 'New Note' },
+    de: { open: (title) => `${title} in Notizen öffnen`, empty: 'Schreib eine Notiz, dann erscheint sie hier.', new: 'Neue Notiz' },
+  });
 
   protected async open(id: string): Promise<void> {
     await this.webos.send((core) => core.notes.select(id));

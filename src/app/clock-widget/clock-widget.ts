@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
 import type { ClockFace, WidgetSize } from '../../core';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 
 /** The dial's centre, in the SVG's own units. */
@@ -8,7 +9,7 @@ const C = 50;
 const MARKS = Array.from({ length: 60 }, (_, i) => ({ angle: i * 6, hour: i % 5 === 0 }));
 
 /**
- * The Clock Widget: 12-hour time, today's date and a greeting by time of day.
+ * The Clock Widget: the time (12-hour in English, 24-hour in German), today's date and a greeting by time of day.
  * It has no surface: thin type straight on the wallpaper. At its medium and
  * large sizes (the middle of the Stage layout's top band, or its full width)
  * it centres a larger greeting and a very large time.
@@ -30,7 +31,7 @@ const MARKS = Array.from({ length: 60 }, (_, i) => ({ angle: i * 6, hour: i % 5 
   template: `
     <p class="greeting">{{ webos.greeting() }}</p>
     @if (webos.clockFace() === 'analog') {
-      <button type="button" class="face dial-face" [attr.aria-label]="webos.time() + '. Show the time in digits'" (click)="switchTo('digital')">
+      <button type="button" class="face dial-face" [attr.aria-label]="webos.time() + '. ' + t().showDigits" (click)="switchTo('digital')">
         <svg class="dial" viewBox="0 0 100 100" aria-hidden="true">
           @for (mark of marks; track mark.angle) {
             <line
@@ -57,7 +58,7 @@ const MARKS = Array.from({ length: 60 }, (_, i) => ({ angle: i * 6, hour: i % 5 
         </svg>
       </button>
     } @else {
-      <button type="button" class="face" [attr.aria-label]="webos.time() + '. Show an analog clock'" (click)="switchTo('analog')">
+      <button type="button" class="face" [attr.aria-label]="webos.time() + '. ' + t().showAnalog" (click)="switchTo('analog')">
         <time class="time" aria-hidden="true">{{ webos.time() }}</time>
       </button>
     }
@@ -68,6 +69,10 @@ const MARKS = Array.from({ length: 60 }, (_, i) => ({ angle: i * 6, hour: i % 5 
 export class ClockWidget {
   protected readonly webos = inject(WebOSCore);
   readonly size = input.required<WidgetSize>();
+  protected readonly t = localized({
+    en: { showDigits: 'Show the time in digits', showAnalog: 'Show an analog clock' },
+    de: { showDigits: 'Uhrzeit in Ziffern zeigen', showAnalog: 'Analoge Uhr zeigen' },
+  });
   protected readonly c = C;
   protected readonly marks = MARKS;
 

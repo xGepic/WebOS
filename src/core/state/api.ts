@@ -1,4 +1,6 @@
+import { languageOf } from '../language';
 import type { Store } from '../store';
+import { StateDocumentError } from './state';
 import * as about from './about';
 import * as backup from './backup';
 
@@ -11,7 +13,7 @@ export interface StateApi {
     /**
      * Replaces all webOS data with a backup file's, as a whole, bringing an
      * older backup forward to this build's schema. Rejects with a
-     * `StateDocumentError` saying what is wrong, without touching anything, if
+     * `StateDocumentError` saying what is wrong, in the chosen language, without touching anything, if
      * the file isn't a backup this build can use. This machine's Apple
      * Calendar connection and GitHub token are kept: backups never hold them.
      * So is when this machine last exported a backup.
@@ -38,12 +40,19 @@ export function createState(store: Store): StateApi {
       },
       async import(text) {
         const { appleCalendar, lastBackupAt, github } = store.state();
+        let imported;
+        try {
+          imported = backup.importDocument(text);
+        } catch (error) {
+          if (!(error instanceof StateDocumentError)) throw error;
+          throw new StateDocumentError(backup.describeBackupProblem(error, languageOf(store.state().language)), error.problem);
+        }
         // The commit counts are fetched afresh; see the GitHub Widget's refresher.
-        await store.replace({ ...backup.importDocument(text), appleCalendar, lastBackupAt, github: { token: github.token, commits: null } });
+        await store.replace({ ...imported, appleCalendar, lastBackupAt, github: { token: github.token, commits: null } });
       },
     },
     about: {
-      view: () => about.aboutView(store.state(), store.clock.now()),
+      view: () => about.aboutView(store.state(), store.clock.now(), languageOf(store.state().language)),
     },
   };
 }

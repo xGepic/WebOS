@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRend
 import type { CalendarDay } from '../../core';
 import { Toasts } from '../toast/toasts';
 import { SelectedDay } from '../today-widget/selected-day';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 
 /** Keys that move the active day, and by how much. */
@@ -30,20 +31,20 @@ const MONTH_STEPS: Record<string, number> = { PageUp: -1, PageDown: 1 };
       <!-- Sized by the Host's box (see the CSS), so everything inside scales with the Widget. -->
       <div class="calendar">
         <div class="header">
-          <button type="button" class="nav" aria-label="Previous month" (click)="showMonth(offset() - 1)">‹</button>
+          <button type="button" class="nav" [attr.aria-label]="t().previous" (click)="showMonth(offset() - 1)">‹</button>
           <p class="title" aria-live="polite">
             {{ month.month }}
             @if (!month.current) {
               <span class="year">{{ month.year }}</span>
             }
           </p>
-          <button type="button" class="nav" aria-label="Next month" (click)="showMonth(offset() + 1)">›</button>
+          <button type="button" class="nav" [attr.aria-label]="t().next" (click)="showMonth(offset() + 1)">›</button>
         </div>
         <table>
           <caption class="visually-hidden">{{ month.month }} {{ month.year }}</caption>
           <thead>
             <tr>
-              <th scope="col" class="week"><abbr title="Week">W</abbr></th>
+              <th scope="col" class="week"><abbr [title]="t().week">{{ t().weekShort }}</abbr></th>
               @for (weekday of month.weekdays; track weekday) {
                 <th scope="col">
                   <abbr [title]="weekday">{{ weekday.charAt(0) }}</abbr>
@@ -100,7 +101,7 @@ const MONTH_STEPS: Record<string, number> = { PageUp: -1, PageDown: 1 };
         </table>
         <!-- Hidden, not removed, on today, so the grid stays put when it appears. -->
         <button type="button" class="button today-button" [class.hidden]="onToday()" [attr.aria-hidden]="onToday()" [tabindex]="onToday() ? -1 : 0" (click)="goToToday()">
-          Today
+          {{ t().today }}
         </button>
       </div>
     }
@@ -112,6 +113,32 @@ export class CalendarWidget {
   private readonly toasts = inject(Toasts);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
+  protected readonly t = localized({
+    en: {
+      previous: 'Previous month',
+      next: 'Next month',
+      week: 'Week',
+      weekShort: 'W',
+      today: 'Today',
+      showInToday: 'Show in Today',
+      copy: (date: string) => `Copy ${date}`,
+      bridge: (days: number) => `Bridge day: ${days} days off`,
+      copied: (date: string) => `Copied ${date}`,
+      copyFailed: 'Couldn’t copy the date',
+    },
+    de: {
+      previous: 'Voriger Monat',
+      next: 'Nächster Monat',
+      week: 'Kalenderwoche',
+      weekShort: 'KW',
+      today: 'Heute',
+      showInToday: 'In „Heute“ zeigen',
+      copy: (date) => `${date} kopieren`,
+      bridge: (days) => `Fenstertag: ${days} freie Tage`,
+      copied: (date) => `${date} kopiert`,
+      copyFailed: 'Das Datum konnte nicht kopiert werden',
+    },
+  });
 
   /** Months from the current one. Per tab: every new tab starts on the current month. */
   protected readonly offset = signal(0);
@@ -142,13 +169,13 @@ export class CalendarWidget {
     const details = this.webos.calendar.describe(day.date);
     if (!details) return day.date;
     const names = this.namesOf(day);
-    const action = this.selected.shown() ? 'Show in Today' : `Copy ${day.date}`;
+    const action = this.selected.shown() ? this.t().showInToday : this.t().copy(day.date);
     return `${details.label}, ${details.relative}.${names ? ` ${names}.` : ''} ${action}`;
   }
 
   /** The day's holiday or bridge day, Countdowns and events, for its tooltip: "Christmas Day · Release · Standup". Empty for a plain day. */
   protected namesOf(day: CalendarDay): string {
-    const bridge = day.bridge ? [`Bridge day: ${day.bridge} days off`] : [];
+    const bridge = day.bridge ? [this.t().bridge(day.bridge)] : [];
     return [...(day.holiday ? [day.holiday] : []), ...bridge, ...day.countdowns, ...day.events].join(' · ');
   }
 
@@ -172,10 +199,10 @@ export class CalendarWidget {
   protected async copy(date: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(date);
-      this.toasts.show(`Copied ${date}`);
+      this.toasts.show(this.t().copied(date));
     } catch (error) {
       console.error('webOS could not copy to the clipboard', error);
-      this.toasts.show('Couldn’t copy the date');
+      this.toasts.show(this.t().copyFailed);
     }
   }
 

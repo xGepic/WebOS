@@ -1,4 +1,5 @@
-import { formatShortDate } from '../format';
+import { formatInLocale, formatLongDate, formatShortDate } from '../format';
+import type { Language } from '../language';
 import type { DayEvent } from './apple-calendar';
 import { daysFrom, parseIsoDate, relativeDayLabel } from './calendar';
 import type { BridgeDay } from './holidays';
@@ -44,29 +45,30 @@ export interface DayContents {
 }
 
 /** A day of a bridge day's span: "Thu, May 14". */
-const shortDay = (date: string) => {
+const shortDay = (date: string, language: Language) => {
   const day = parseIsoDate(date);
-  return day ? formatShortDate(day) : date;
+  return day ? formatShortDate(day, language) : date;
 };
 
 /** The Day View of `date` (`2026-11-24`) at `now`, with what is known about it. Undefined for text that isn't a date. */
 export function dayView(
   date: string,
   now: Date,
+  language: Language,
   { week, holiday, bridge, countdowns, events, notice }: DayContents,
 ): CalendarDayView | undefined {
   const day = parseIsoDate(date);
   if (!day) return undefined;
   return {
     date,
-    weekday: day.toLocaleDateString('en-US', { weekday: 'long' }),
-    month: day.toLocaleDateString('en-US', { month: 'long' }),
-    label: day.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-    shortLabel: formatShortDate(day),
-    relative: relativeDayLabel(daysFrom(now, day)),
+    weekday: formatInLocale(day, language, { weekday: 'long' }),
+    month: formatInLocale(day, language, { month: 'long' }),
+    label: formatLongDate(day, language),
+    shortLabel: formatShortDate(day, language),
+    relative: relativeDayLabel(daysFrom(now, day), language),
     week,
     ...(holiday ? { holiday } : {}),
-    ...(bridge ? { bridge: { days: bridge.days, span: `${shortDay(bridge.from)} – ${shortDay(bridge.to)}` } } : {}),
+    ...(bridge ? { bridge: { days: bridge.days, span: `${shortDay(bridge.from, language)} – ${shortDay(bridge.to, language)}` } } : {}),
     countdowns,
     events,
     ...(notice ? { notice } : {}),

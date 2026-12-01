@@ -74,6 +74,10 @@ export class App {
   protected readonly ambient = inject(AmbientMode);
 
   constructor() {
+    // Tells the browser, and screen readers, which language the page is in.
+    effect(() => {
+      document.documentElement.lang = this.webos.language() === 'de' ? 'de-AT' : 'en';
+    });
     // Paints the chosen Wallpaper, and keeps a copy where public/wallpaper.js finds it before
     // webOS starts, so the next new tab opens on it rather than flashing the default first.
     effect(() => {

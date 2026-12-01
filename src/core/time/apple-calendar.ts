@@ -1,5 +1,35 @@
 import type ICALModule from 'ical.js';
-import { MINUTE_MS, MONTHS, formatShortDate, formatTime, formatWhen } from '../format';
+import { MINUTE_MS, formatInLocale, formatShortDate, formatTime, formatWhen } from '../format';
+import { texts, type Language } from '../language';
+
+const text = texts({
+  en: {
+    allDay: 'All day',
+    from: (time: string) => `From ${time}`,
+    until: (time: string) => `Until ${time}`,
+    now: 'now',
+    inMinutes: (minutes: number) => `in ${minutes} min`,
+    at: (time: string) => `at ${time}`,
+    refused: 'Apple refused the password. Sign in again in Settings.',
+    unreachable: 'Apple Calendar couldn’t be reached.',
+    syncing: 'Syncing Apple Calendar…',
+    syncedRange: (from: string, to: string) => `Apple Calendar is synced from ${from} to ${to}.`,
+    unreachableSince: (when: string) => `Apple Calendar couldn’t be reached. Synced ${when}.`,
+  },
+  de: {
+    allDay: 'Ganztägig',
+    from: (time) => `Ab ${time}`,
+    until: (time) => `Bis ${time}`,
+    now: 'jetzt',
+    inMinutes: (minutes) => `in ${minutes} min`,
+    at: (time) => `um ${time}`,
+    refused: 'Apple hat das Passwort abgelehnt. Melde dich in den Einstellungen neu an.',
+    unreachable: 'Apple Kalender war nicht erreichbar.',
+    syncing: 'Apple Kalender wird synchronisiert …',
+    syncedRange: (from, to) => `Apple Kalender ist vom ${from} bis ${to} synchronisiert.`,
+    unreachableSince: (when) => `Apple Kalender war nicht erreichbar. Synchronisiert: ${when}.`,
+  },
+});
 import { daysFrom, isoDate, parseIsoDate, relativeDayLabel } from './calendar';
 
 /**
@@ -261,16 +291,18 @@ function sortEvents(events: CalendarEvent[]): CalendarEvent[] {
   return [...events].sort((a, b) => key(a) - key(b) || a.title.localeCompare(b.title));
 }
 
+/** Whether an event covers the whole of the day from `dayStart` to `dayEnd`: all-day, or starting before it and ending after. */
+const coversDay = (event: CalendarEvent, dayStart: number, dayEnd: number) => event.allDay || (event.start < dayStart && event.end > dayEnd);
+
 /** When an event is on `date`, in words; events that cover the whole day count as all day. */
-function timeOn(event: CalendarEvent, dayStart: number, dayEnd: number): string {
-  if (event.allDay) return 'All day';
+function timeOn(event: CalendarEvent, dayStart: number, dayEnd: number, language: Language): string {
+  const words = text(language);
+  if (event.allDay || coversDay(event, dayStart, dayEnd)) return words.allDay;
   const startsToday = event.start >= dayStart;
   const endsToday = event.end <= dayEnd;
-  const at = (time: number) => formatTime(new Date(time));
+  const at = (time: number) => formatTime(new Date(time), language);
   if (startsToday && endsToday) return event.start === event.end ? at(event.start) : `${at(event.start)} – ${at(event.end)}`;
-  if (startsToday) return `From ${at(event.start)}`;
-  if (endsToday) return `Until ${at(event.end)}`;
-  return 'All day';
+  return startsToday ? words.from(at(event.start)) : words.until(at(event.end));
 }
 
 /** How long after it starts an Event is still the Next Event, as "now". */
@@ -281,7 +313,7 @@ const NOW_FOR_MS = 5 * MINUTE_MS;
  * later today, or one that started in the last five minutes. All-day Events
  * and those on later days don't count. Undefined if there is none.
  */
-export function nextEvent(apple: AppleCalendarState, now: Date): NextEvent | undefined {
+export function nextEvent(apple: AppleCalendarState, now: Date, language: Language): NextEvent | undefined {
   const from = now.getTime() - NOW_FOR_MS;
   const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
@@ -293,8 +325,8 @@ export function nextEvent(apple: AppleCalendarState, now: Date): NextEvent | und
   const minutes = Math.ceil((event.start - now.getTime()) / MINUTE_MS);
   return {
     title: event.title,
-    when: minutes <= 0 ? 'now' : minutes < 60 ? `in ${minutes} min` : `at ${formatTime(new Date(event.start))}`,
-    time: timeOn(event, dayStart, dayEnd),
+    when: minutes <= 0 ? text(language).now : minutes < 60 ? text(language).inMinutes(minutes) : text(language).at(formatTime(new Date(event.start), language)),
+    time: timeOn(event, dayStart, dayEnd, language),
     ...(event.location ? { location: event.location } : {}),
     calendar: calendar?.name ?? '',
     color: calendar?.color ?? DEFAULT_COLOR,
@@ -320,7 +352,7 @@ export interface ComingUp {
  * past it, don't count. Only the synced range is known, so undefined when
  * there is none in it.
  */
-export function comingUp(apple: AppleCalendarState, now: Date): ComingUp | undefined {
+export function comingUp(apple: AppleCalendarState, now: Date, language: Language): ComingUp | undefined {
   const after = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
   const startOf = (event: CalendarEvent) => (event.allDay ? midnight(event.startDate) : event.start);
   const event = shownEvents(apple)
@@ -331,17 +363,17 @@ export function comingUp(apple: AppleCalendarState, now: Date): ComingUp | undef
   const calendar = apple.calendars.find((choice) => choice.url === event.calendar);
   return {
     title: event.title,
-    when: relativeDayLabel(daysFrom(now, start)),
-    date: event.allDay ? formatShortDate(start) : `${formatShortDate(start)}, ${formatTime(start)}`,
+    when: relativeDayLabel(daysFrom(now, start), language),
+    date: event.allDay ? formatShortDate(start, language) : `${formatShortDate(start, language)}, ${formatTime(start, language)}`,
     calendar: calendar?.name ?? '',
     color: calendar?.color ?? DEFAULT_COLOR,
   };
 }
 
-/** A synced range's last day as a notice names it: "May 31, 2027". */
-const longDate = (date: string) => {
+/** A synced range's last day as a notice names it: "May 31, 2027", or "31. Mai 2027" in German. */
+const longDate = (date: string, language: Language) => {
   const day = parseIsoDate(date);
-  return day ? `${MONTHS[day.getMonth()]} ${day.getDate()}, ${day.getFullYear()}` : date;
+  return day ? formatInLocale(day, language, { month: 'short', day: 'numeric', year: 'numeric' }) : date;
 };
 
 /**
@@ -349,7 +381,7 @@ const longDate = (date: string) => {
  * and those covering the whole day first, then the rest by when they start.
  * None for text that isn't a date.
  */
-export function eventsOn(apple: AppleCalendarState, date: string): DayEvent[] {
+export function eventsOn(apple: AppleCalendarState, date: string, language: Language): DayEvent[] {
   const day = parseIsoDate(date);
   if (!day) return [];
   const dayStart = day.getTime();
@@ -357,12 +389,11 @@ export function eventsOn(apple: AppleCalendarState, date: string): DayEvent[] {
   const colors = new Map(apple.calendars.map((calendar) => [calendar.url, calendar]));
 
   return sortEvents(shownEvents(apple).filter((event) => overlaps(event, dayStart, dayEnd)))
-    .map((event) => ({ event, time: timeOn(event, dayStart, dayEnd) }))
     // Events covering the whole day go with the all-day ones, at the top.
-    .sort((a, b) => Number(b.time === 'All day') - Number(a.time === 'All day'))
-    .map(({ event, time }) => ({
+    .sort((a, b) => Number(coversDay(b, dayStart, dayEnd)) - Number(coversDay(a, dayStart, dayEnd)))
+    .map((event) => ({
       title: event.title,
-      time,
+      time: timeOn(event, dayStart, dayEnd, language),
       ...(event.location ? { location: event.location } : {}),
       calendar: colors.get(event.calendar)?.name ?? '',
       color: colors.get(event.calendar)?.color ?? DEFAULT_COLOR,
@@ -377,29 +408,30 @@ export function eventsOn(apple: AppleCalendarState, date: string): DayEvent[] {
 export function eventsNotice(
   apple: AppleCalendarState,
   date: string,
-  { problem, now }: { problem?: AppleCalendarProblem; now: Date },
+  { problem, now, language }: { problem?: AppleCalendarProblem; now: Date; language: Language },
 ): string | undefined {
   if (!apple.account) return undefined;
-  if (problem === 'refused') return 'Apple refused the password. Sign in again in Settings.';
-  if (!apple.sync) return problem === 'failed' ? 'Apple Calendar couldn’t be reached.' : 'Syncing Apple Calendar…';
+  const words = text(language);
+  if (problem === 'refused') return words.refused;
+  if (!apple.sync) return problem === 'failed' ? words.unreachable : words.syncing;
   if (date < apple.sync.from || date > apple.sync.to) {
-    return `Apple Calendar is synced from ${longDate(apple.sync.from)} to ${longDate(apple.sync.to)}.`;
+    return words.syncedRange(longDate(apple.sync.from, language), longDate(apple.sync.to, language));
   }
-  if (problem === 'failed') return `Apple Calendar couldn’t be reached. Synced ${formatWhen(new Date(apple.sync.fetchedAt), now)}.`;
+  if (problem === 'failed') return words.unreachableSince(formatWhen(new Date(apple.sync.fetchedAt), now, language));
   return undefined;
 }
 
 /** What Settings shows for the stored state and this tab's sync. */
 export function appleCalendarStatus(
   state: AppleCalendarState,
-  { syncing, problem, now }: { syncing: boolean; problem?: AppleCalendarProblem; now: Date },
+  { syncing, problem, now, language }: { syncing: boolean; problem?: AppleCalendarProblem; now: Date; language: Language },
 ): AppleCalendarStatus {
   if (!state.account) return { connected: false };
   return {
     connected: true,
     appleId: state.account.appleId,
     calendars: state.calendars,
-    ...(state.sync ? { syncedAt: formatWhen(new Date(state.sync.fetchedAt), now) } : {}),
+    ...(state.sync ? { syncedAt: formatWhen(new Date(state.sync.fetchedAt), now, language) } : {}),
     syncing,
     ...(problem ? { problem } : {}),
   };

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MAX_WORLD_CLOCKS, type WeatherCity, type WorldClockCity } from '../../../core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 import { CitySearch } from '../settings/city-search';
 
@@ -15,7 +16,7 @@ import { CitySearch } from '../settings/city-search';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (cities().length) {
-      <ul class="list" aria-label="World Clock cities">
+      <ul class="list" [attr.aria-label]="t().cities">
         @for (city of cities(); track city.id; let first = $first; let last = $last; let i = $index) {
           <li [class.night]="!city.daytime">
             <span class="place">
@@ -23,25 +24,25 @@ import { CitySearch } from '../settings/city-search';
               <span class="detail">{{ city.day }}, {{ city.difference }} · {{ city.timeZone }}</span>
             </span>
             <time class="time">{{ city.time }}</time>
-            <button type="button" class="button icon-only" [disabled]="first" [attr.aria-label]="'Move ' + city.name + ' up'" (click)="move(city, i - 1)">↑</button>
-            <button type="button" class="button icon-only" [disabled]="last" [attr.aria-label]="'Move ' + city.name + ' down'" (click)="move(city, i + 1)">↓</button>
-            <button type="button" class="button danger" (click)="remove(city)">Remove</button>
+            <button type="button" class="button icon-only" [disabled]="first" [attr.aria-label]="t().up(city.name)" (click)="move(city, i - 1)">↑</button>
+            <button type="button" class="button icon-only" [disabled]="last" [attr.aria-label]="t().down(city.name)" (click)="move(city, i + 1)">↓</button>
+            <button type="button" class="button danger" (click)="remove(city)">{{ t().remove }}</button>
           </li>
         }
       </ul>
     } @else {
-      <p class="hint">No cities yet. Add the places where your team or family is.</p>
+      <p class="hint">{{ t().empty }}</p>
     }
 
     <div>
       @if (full()) {
-        <p class="hint">The World Clock holds {{ max }} cities. Remove one to add another.</p>
+        <p class="hint">{{ t().full(max) }}</p>
       } @else {
         <!-- A city needs a time zone to be shown; matches without one can't be picked. -->
         <webos-city-search
           inputId="world-clock-city"
-          label="Add a city"
-          placeholder="e.g. San Francisco"
+          [label]="t().add"
+          [placeholder]="t().example"
           [selectable]="hasTimeZone"
           (chosen)="add($event)"
         />
@@ -51,7 +52,7 @@ import { CitySearch } from '../settings/city-search';
       }
     </div>
 
-    <p class="hint">Cities where it is night are dimmed, here and on the Widget.</p>
+    <p class="hint">{{ t().night }}</p>
   `,
   styles: `
     :host {
@@ -109,6 +110,32 @@ import { CitySearch } from '../settings/city-search';
 })
 export class WorldClockApp {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      cities: 'World Clock cities',
+      up: (city: string) => `Move ${city} up`,
+      down: (city: string) => `Move ${city} down`,
+      remove: 'Remove',
+      empty: 'No cities yet. Add the places where your team or family is.',
+      full: (max: number) => `The World Clock holds ${max} cities. Remove one to add another.`,
+      add: 'Add a city',
+      example: 'e.g. San Francisco',
+      night: 'Cities where it is night are dimmed, here and on the Widget.',
+      already: (city: string) => `${city} is already on the World Clock.`,
+    },
+    de: {
+      cities: 'Städte der Weltuhr',
+      up: (city) => `${city} nach oben`,
+      down: (city) => `${city} nach unten`,
+      remove: 'Entfernen',
+      empty: 'Noch keine Städte. Füge die Orte hinzu, an denen deine Familie oder Freunde sind.',
+      full: (max) => `Die Weltuhr fasst ${max} Städte. Entferne eine, um eine andere hinzuzufügen.`,
+      add: 'Stadt hinzufügen',
+      example: 'z. B. New York',
+      night: 'Städte, in denen es Nacht ist, sind abgedunkelt, hier und im Widget.',
+      already: (city) => `${city} ist schon auf der Weltuhr.`,
+    },
+  });
   protected readonly max = MAX_WORLD_CLOCKS;
   /** The cities in order, each with its time now. */
   protected readonly cities = computed(() => this.webos.worldClock() ?? []);
@@ -118,7 +145,7 @@ export class WorldClockApp {
 
   protected async add(city: WeatherCity): Promise<void> {
     const added = await this.webos.send((core) => core.worldClock.add(city));
-    this.message.set(added ? undefined : `${city.name} is already on the World Clock.`);
+    this.message.set(added ? undefined : this.t().already(city.name));
   }
 
   protected move(city: WorldClockCity, toIndex: number): void {

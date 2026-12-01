@@ -18,6 +18,7 @@ export type { Cell, LayoutEntry, PlacedWidget, Placement, Span, WidgetDefinition
 export type { AmbientAfter } from './desktop/ambient';
 export type { ClockFace, ClockHands } from './time/clock-face';
 export type { Wallpaper } from './desktop/wallpaper';
+export type { Language } from './language';
 export type {
   BrowserLookup,
   CalendarAccount,

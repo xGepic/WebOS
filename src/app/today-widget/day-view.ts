@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { CalendarDayView, ComingUp } from '../../core';
+import { localized } from '../i18n';
 
 /**
  * The Day View, the body of the Today Widget: one day in full. Its holiday or
@@ -22,11 +23,11 @@ import type { CalendarDayView, ComingUp } from '../../core';
     @let today = day();
     <div class="top">
       @if (!isToday()) {
-        <button type="button" class="back" (click)="back.emit()"><span aria-hidden="true">‹</span> Today</button>
+        <button type="button" class="back" (click)="back.emit()"><span aria-hidden="true">‹</span> {{ t().today }}</button>
       }
       <div class="steps">
-        <button type="button" class="step" aria-label="Previous day" (click)="step.emit(-1)">‹</button>
-        <button type="button" class="step" aria-label="Next day" (click)="step.emit(1)">›</button>
+        <button type="button" class="step" [attr.aria-label]="t().previous" (click)="step.emit(-1)">‹</button>
+        <button type="button" class="step" [attr.aria-label]="t().next" (click)="step.emit(1)">›</button>
       </div>
     </div>
     <h3 class="weekday" aria-live="polite">
@@ -38,7 +39,7 @@ import type { CalendarDayView, ComingUp } from '../../core';
       @if (!isToday()) {
         {{ today.relative }} ·
       }
-      Week {{ today.week }}
+      {{ t().week(today.week) }}
     </p>
 
     <ul class="items">
@@ -46,7 +47,7 @@ import type { CalendarDayView, ComingUp } from '../../core';
         <li class="item">
           <span class="bar holiday" aria-hidden="true"></span>
           <span class="what">
-            <span class="time">Holiday</span>
+            <span class="time">{{ t().holiday }}</span>
             <span class="title">{{ today.holiday }}</span>
           </span>
         </li>
@@ -55,8 +56,8 @@ import type { CalendarDayView, ComingUp } from '../../core';
         <li class="item">
           <span class="bar bridge" aria-hidden="true"></span>
           <span class="what">
-            <span class="time">Bridge day</span>
-            <span class="title">{{ bridge.days }} days off if you take it</span>
+            <span class="time">{{ t().bridge }}</span>
+            <span class="title">{{ t().daysOff(bridge.days) }}</span>
             <span class="location">{{ bridge.span }}</span>
           </span>
         </li>
@@ -65,7 +66,7 @@ import type { CalendarDayView, ComingUp } from '../../core';
         <li class="item">
           <span class="bar countdown" aria-hidden="true"></span>
           <span class="what">
-            <span class="time">Countdown</span>
+            <span class="time">{{ t().countdown }}</span>
             <span class="title">{{ countdown }}</span>
           </span>
         </li>
@@ -83,7 +84,7 @@ import type { CalendarDayView, ComingUp } from '../../core';
         </li>
       }
       @if (!today.holiday && !today.bridge && !today.countdowns.length && !today.events.length) {
-        <li class="empty">Nothing on this day.</li>
+        <li class="empty">{{ t().nothing }}</li>
       }
     </ul>
 
@@ -91,10 +92,10 @@ import type { CalendarDayView, ComingUp } from '../../core';
       <p class="notice">{{ today.notice }}</p>
     }
     @if (comingUp(); as next) {
-      <div class="coming-up item" role="group" aria-label="Coming up">
+      <div class="coming-up item" role="group" [attr.aria-label]="t().comingUp">
         <span class="bar" aria-hidden="true" [style.background]="next.color"></span>
         <span class="what">
-          <span class="time">Coming up · {{ next.when }}</span>
+          <span class="time">{{ t().comingUp }} · {{ next.when }}</span>
           <span class="title" [title]="next.calendar">{{ next.title }}</span>
           <span class="location">{{ next.date }}</span>
         </span>
@@ -105,6 +106,32 @@ import type { CalendarDayView, ComingUp } from '../../core';
 })
 export class DayView {
   readonly day = input.required<CalendarDayView>();
+  protected readonly t = localized({
+    en: {
+      today: 'Today',
+      previous: 'Previous day',
+      next: 'Next day',
+      week: (week: number) => `Week ${week}`,
+      holiday: 'Holiday',
+      bridge: 'Bridge day',
+      daysOff: (days: number) => `${days} days off if you take it`,
+      countdown: 'Countdown',
+      nothing: 'Nothing on this day.',
+      comingUp: 'Coming up',
+    },
+    de: {
+      today: 'Heute',
+      previous: 'Voriger Tag',
+      next: 'Nächster Tag',
+      week: (week) => `KW ${week}`,
+      holiday: 'Feiertag',
+      bridge: 'Fenstertag',
+      daysOff: (days) => `${days} freie Tage, wenn du ihn nimmst`,
+      countdown: 'Countdown',
+      nothing: 'An diesem Tag ist nichts.',
+      comingUp: 'Demnächst',
+    },
+  });
   /** Whether the day is today, so there is no way back to show. */
   readonly isToday = input(true);
   /** Coming Up, which doesn't change with the day shown. */

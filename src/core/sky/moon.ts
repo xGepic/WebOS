@@ -1,4 +1,5 @@
 import { DAY_MS, formatShortDate } from '../format';
+import { texts, type Language } from '../language';
 import { daysFrom, relativeDayLabel } from '../time/calendar';
 
 /**
@@ -119,16 +120,28 @@ function eventsAround(at: number): { k: number; time: number }[] {
   return events;
 }
 
-const PHASE_NAMES: Record<MoonPhase, string> = {
-  new: 'New moon',
-  'waxing-crescent': 'Waxing crescent',
-  'first-quarter': 'First quarter',
-  'waxing-gibbous': 'Waxing gibbous',
-  full: 'Full moon',
-  'waning-gibbous': 'Waning gibbous',
-  'last-quarter': 'Last quarter',
-  'waning-crescent': 'Waning crescent',
-};
+const phaseNames = texts<Record<MoonPhase, string>>({
+  en: {
+    new: 'New moon',
+    'waxing-crescent': 'Waxing crescent',
+    'first-quarter': 'First quarter',
+    'waxing-gibbous': 'Waxing gibbous',
+    full: 'Full moon',
+    'waning-gibbous': 'Waning gibbous',
+    'last-quarter': 'Last quarter',
+    'waning-crescent': 'Waning crescent',
+  },
+  de: {
+    new: 'Neumond',
+    'waxing-crescent': 'Zunehmende Sichel',
+    'first-quarter': 'Erstes Viertel',
+    'waxing-gibbous': 'Zunehmender Mond',
+    full: 'Vollmond',
+    'waning-gibbous': 'Abnehmender Mond',
+    'last-quarter': 'Letztes Viertel',
+    'waning-crescent': 'Abnehmende Sichel',
+  },
+});
 
 /** The principal phase each quarter of the cycle is named after, and the phase that follows it. */
 const PRINCIPAL: Record<Quarter, [MoonPhase, MoonPhase]> = {
@@ -138,12 +151,12 @@ const PRINCIPAL: Record<Quarter, [MoonPhase, MoonPhase]> = {
   0.75: ['last-quarter', 'waning-crescent'],
 };
 
-function describeEvent(time: number, now: Date): MoonEvent {
+function describeEvent(time: number, now: Date, language: Language): MoonEvent {
   const day = new Date(time);
   return {
     at: time,
-    label: formatShortDate(day),
-    relative: relativeDayLabel(daysFrom(now, day)),
+    label: formatShortDate(day, language),
+    relative: relativeDayLabel(daysFrom(now, day), language),
   };
 }
 
@@ -153,7 +166,7 @@ function describeEvent(time: number, now: Date): MoonEvent {
  * and the days between after the phase in between. `latitude` (of the
  * Weather city) says which hemisphere it is seen from; north without one.
  */
-export function moonView(now: Date, latitude?: number): MoonView {
+export function moonView(now: Date, language: Language, latitude?: number): MoonView {
   const at = now.getTime();
   const events = eventsAround(at);
   const previous = events.filter((event) => event.time <= at).at(-1)!;
@@ -170,11 +183,11 @@ export function moonView(now: Date, latitude?: number): MoonView {
   const age = quarter + 0.25 * ((at - previous.time) / (next.time - previous.time));
   return {
     phase,
-    name: PHASE_NAMES[phase],
+    name: phaseNames(language)[phase],
     illumination: (1 - Math.cos(2 * Math.PI * age)) / 2,
     age,
     southern: (latitude ?? 0) < 0,
-    nextFull: describeEvent(nextFull.time, now),
-    nextNew: describeEvent(nextNew.time, now),
+    nextFull: describeEvent(nextFull.time, now, language),
+    nextNew: describeEvent(nextNew.time, now, language),
   };
 }

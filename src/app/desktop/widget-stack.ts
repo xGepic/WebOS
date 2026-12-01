@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import type { WidgetId, WidgetSize } from '../../core';
 import { prefersReducedMotion } from '../../motion/springs';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 
 /** What a stack renders each of its Widgets with: the Desktop's own Widget view. */
@@ -47,12 +48,12 @@ export interface WidgetViewContext {
         </div>
       }
     </div>
-    <div class="widget-stack-dots" role="group" aria-label="Widgets in this stack">
+    <div class="widget-stack-dots" role="group" [attr.aria-label]="t().inStack">
       @for (member of members(); track member) {
         <button
           type="button"
           class="widget-stack-dot"
-          [attr.aria-label]="'Show ' + webos.widgetName(member)"
+          [attr.aria-label]="t().show(webos.widgetName(member))"
           [attr.aria-current]="member === shown() ? 'true' : null"
           [title]="webos.widgetName(member)"
           (click)="shownChange.emit(member)"
@@ -132,6 +133,10 @@ export interface WidgetViewContext {
 })
 export class WidgetStack {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: { inStack: 'Widgets in this stack', show: (widget: string) => `Show ${widget}` },
+    de: { inStack: 'Widgets in diesem Stapel', show: (widget) => `„${widget}“ zeigen` },
+  });
   /** The stack's Widgets, in order. */
   readonly members = input.required<readonly WidgetId[]>();
   /** The Widget shown. */

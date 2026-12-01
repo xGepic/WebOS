@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import type { SystemPart } from '../../../core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 
 /** Settings › System: which parts the System Widget shows. Saved as they are ticked. */
@@ -8,9 +9,9 @@ import { WebOSCore } from '../../webos-core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="settings-system">
-      <h3 id="settings-system" class="section-heading">System</h3>
+      <h3 id="settings-system" class="section-heading">{{ t().heading }}</h3>
       <fieldset>
-        <legend>Show in the System Widget</legend>
+        <legend>{{ t().legend }}</legend>
         @for (choice of webos.systemParts(); track choice.part) {
           <label class="part">
             <input type="checkbox" class="checkbox" [checked]="choice.shown" (change)="setShown(choice.part, $event)" />
@@ -18,10 +19,7 @@ import { WebOSCore } from '../../webos-core';
           </label>
         }
       </fieldset>
-      <p class="hint">
-        The processor and memory are read from this machine, and the network speed is the browser's own
-        estimate. Nothing is sent anywhere.
-      </p>
+      <p class="hint">{{ t().hint }}</p>
     </section>
   `,
   styles: `
@@ -58,6 +56,18 @@ import { WebOSCore } from '../../webos-core';
 })
 export class SystemSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      heading: 'System',
+      legend: 'Show in the System Widget',
+      hint: "The processor and memory are read from this machine, and the network speed is the browser's own estimate. Nothing is sent anywhere.",
+    },
+    de: {
+      heading: 'System',
+      legend: 'Im System-Widget zeigen',
+      hint: 'Prozessor und Arbeitsspeicher werden von diesem Gerät gelesen, die Netzwerkgeschwindigkeit schätzt der Browser. Nichts wird irgendwohin gesendet.',
+    },
+  });
 
   protected setShown(part: SystemPart, event: Event): void {
     const shown = (event.target as HTMLInputElement).checked;

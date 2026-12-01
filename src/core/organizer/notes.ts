@@ -1,4 +1,5 @@
 import { formatWhen } from '../format';
+import { texts, type Language } from '../language';
 import type { StateDocument } from '../state/state';
 
 /** A Markdown document written in the Notes App. Times are epoch milliseconds. */
@@ -34,12 +35,14 @@ function lineText(line: string): string {
 }
 
 /** The first non-empty line with Markdown heading markers stripped, or "Untitled" when there is none. */
-function titleOf(body: string): string {
+const untitled = texts({ en: 'Untitled', de: 'Ohne Titel' });
+
+function titleOf(body: string, language: Language): string {
   for (const line of body.split('\n')) {
     const text = lineText(line);
     if (text) return text;
   }
-  return 'Untitled';
+  return untitled(language);
 }
 
 /** Every Note with its title, most recently edited first. */
@@ -48,18 +51,23 @@ const mostRecentlyEditedFirst = (a: Note, b: Note) => b.editedAt - a.editedAt ||
 /** The part of the state document that Notes are listed from. */
 type NotesState = Pick<StateDocument, 'notes' | 'pinnedNoteId'>;
 
-function toListed(note: Note, state: NotesState, now: Date): ListedNote {
-  return { ...note, title: titleOf(note.body), edited: formatWhen(new Date(note.editedAt), now), pinned: note.id === state.pinnedNoteId };
+function toListed(note: Note, state: NotesState, now: Date, language: Language): ListedNote {
+  return {
+    ...note,
+    title: titleOf(note.body, language),
+    edited: formatWhen(new Date(note.editedAt), now, language),
+    pinned: note.id === state.pinnedNoteId,
+  };
 }
 
-export function listNotes(state: NotesState, now: Date): ListedNote[] {
-  return state.notes.map((note) => toListed(note, state, now)).sort(mostRecentlyEditedFirst);
+export function listNotes(state: NotesState, now: Date, language: Language): ListedNote[] {
+  return state.notes.map((note) => toListed(note, state, now, language)).sort(mostRecentlyEditedFirst);
 }
 
 /** The Note with `id`, as the sidebar lists it. */
-export function listedNote(state: NotesState, id: string | undefined, now: Date): ListedNote | undefined {
+export function listedNote(state: NotesState, id: string | undefined, now: Date, language: Language): ListedNote | undefined {
   const note = state.notes.find((candidate) => candidate.id === id);
-  return note && toListed(note, state, now);
+  return note && toListed(note, state, now, language);
 }
 
 export function createNote(notes: readonly Note[], note: Pick<Note, 'id' | 'body'>, now: number): Note[] {

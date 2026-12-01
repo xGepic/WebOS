@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { ForecastDayView } from '../../core';
 import { WindowState } from '../window/window-state';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WeatherIcon } from './weather-icon';
 
@@ -33,13 +34,13 @@ import { WeatherIcon } from './weather-icon';
               </span>
               <span class="details">
                 {{ weather.label }}
-                <span class="range">H {{ weather.high }}° · L {{ weather.low }}°</span>
+                <span class="range">{{ t().high }} {{ weather.high }}° · {{ t().low }} {{ weather.low }}°</span>
               </span>
               @if (weather.ahead) {
                 <span class="ahead">{{ weather.ahead }}</span>
               }
               @if (weather.updatedAt) {
-                <span class="updated">Updated {{ weather.updatedAt }}</span>
+                <span class="updated">{{ t().updated(weather.updatedAt) }}</span>
               }
             </span>
           } @else if (weather.days.length) {
@@ -59,16 +60,16 @@ import { WeatherIcon } from './weather-icon';
           } @else {
             <span class="current" aria-hidden="true">
               <span class="place">{{ weather.city }}</span>
-              <span class="message">Loading the forecast…</span>
+              <span class="message">{{ t().loadingForecast }}</span>
             </span>
           }
         </button>
       } @else if (weather.status === 'no-city') {
-        <p class="message">See the weather for your city here.</p>
-        <button type="button" class="button" (click)="window.open('settings')">Choose a city</button>
+        <p class="message">{{ t().noCity }}</p>
+        <button type="button" class="button" (click)="window.open('settings')">{{ t().chooseCity }}</button>
       } @else if (weather.status === 'loading' || weather.status === 'unavailable') {
         <p class="place">{{ weather.city }}</p>
-        <p class="message">{{ weather.status === 'loading' ? 'Loading the weather…' : 'The weather is unavailable right now.' }}</p>
+        <p class="message">{{ weather.status === 'loading' ? t().loading : t().unavailable }}</p>
       }
     }
   `,
@@ -77,6 +78,39 @@ import { WeatherIcon } from './weather-icon';
 export class WeatherWidget {
   protected readonly webos = inject(WebOSCore);
   protected readonly window = inject(WindowState);
+  protected readonly t = localized({
+    en: {
+      high: 'H',
+      low: 'L',
+      updated: (at: string) => `Updated ${at}`,
+      loadingForecast: 'Loading the forecast…',
+      noCity: 'See the weather for your city here.',
+      chooseCity: 'Choose a city',
+      loading: 'Loading the weather…',
+      unavailable: 'The weather is unavailable right now.',
+      current: (city: string, temperature: number, label: string, high: number, low: number) =>
+        `${city}, ${temperature}°, ${label}. High ${high}°, low ${low}°.`,
+      showForecast: 'Show the forecast',
+      chance: (percent: number, snow: boolean) => `, ${percent}% chance of ${snow ? 'snow' : 'rain'}`,
+      day: (name: string, label: string, high: number, low: number, rain: string) => `${name}: ${label}, high ${high}°, low ${low}°${rain}.`,
+      forecast: (city: string, days: string) => `Forecast for ${city}. ${days} Show the current weather`,
+    },
+    de: {
+      high: 'H',
+      low: 'T',
+      updated: (at) => `Aktualisiert ${at}`,
+      loadingForecast: 'Vorhersage wird geladen …',
+      noCity: 'Hier siehst du das Wetter für deine Stadt.',
+      chooseCity: 'Stadt wählen',
+      loading: 'Wetter wird geladen …',
+      unavailable: 'Das Wetter ist gerade nicht verfügbar.',
+      current: (city, temperature, label, high, low) => `${city}, ${temperature}°, ${label}. Höchstwert ${high}°, Tiefstwert ${low}°.`,
+      showForecast: 'Vorhersage zeigen',
+      chance: (percent, snow) => `, ${percent}% Wahrscheinlichkeit für ${snow ? 'Schnee' : 'Regen'}`,
+      day: (name, label, high, low, rain) => `${name}: ${label}, Höchstwert ${high}°, Tiefstwert ${low}°${rain}.`,
+      forecast: (city, days) => `Vorhersage für ${city}. ${days} Aktuelles Wetter zeigen`,
+    },
+  });
 
   /** Whether the Forecast shows instead of the current weather. */
   protected readonly showForecast = signal(false);
@@ -97,16 +131,17 @@ export class WeatherWidget {
   protected readonly faceLabel = computed(() => {
     const weather = this.webos.weather();
     if (weather?.status !== 'ready') return null;
+    const t = this.t();
     if (!this.showForecast()) {
       const ahead = weather.ahead ? ` ${weather.ahead}.` : '';
-      const updated = weather.updatedAt ? ` Updated ${weather.updatedAt}.` : '';
-      return `${weather.city}, ${weather.temperature}°, ${weather.label}. High ${weather.high}°, low ${weather.low}°.${ahead}${updated} Show the forecast`;
+      const updated = weather.updatedAt ? ` ${t.updated(weather.updatedAt)}.` : '';
+      return `${t.current(weather.city, weather.temperature, weather.label, weather.high, weather.low)}${ahead}${updated} ${t.showForecast}`;
     }
     const days = weather.days.map((day) => {
-      const rain = day.rainChance ? `, ${day.rainChance}% chance of ${day.condition === 'snow' ? 'snow' : 'rain'}` : '';
-      return `${day.dayName}: ${day.label}, high ${day.high}°, low ${day.low}°${rain}.`;
+      const rain = day.rainChance ? t.chance(day.rainChance, day.condition === 'snow') : '';
+      return t.day(day.dayName, day.label, day.high, day.low, rain);
     });
-    return `Forecast for ${weather.city}. ${days.join(' ')} Show the current weather`;
+    return t.forecast(weather.city, days.join(' '));
   });
 
   /** Characters in the temperature, at least two, so 3° and 23° are one size and only -12° shrinks to fit. */

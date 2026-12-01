@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
 import { CPU_HISTORY } from '../../core';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 
 /** How often the Widget takes a reading while the tab is shown. */
@@ -25,7 +26,7 @@ const SAMPLE_EVERY_MS = 2000;
               <div class="meters">
                 @if (system.shown.cpu) {
                   <div class="meter cpu">
-                    <p class="label">CPU <span class="cores">{{ usage.cores }} cores</span></p>
+                    <p class="label">CPU <span class="cores">{{ t().cores(usage.cores) }}</span></p>
                     <p class="value">{{ usage.cpu }}<span class="unit">%</span></p>
                     <svg class="sparkline" [attr.viewBox]="'0 0 ' + width + ' 24'" preserveAspectRatio="none" aria-hidden="true">
                       <polyline [attr.points]="sparkline()" />
@@ -34,17 +35,17 @@ const SAMPLE_EVERY_MS = 2000;
                 }
                 @if (system.shown.memory) {
                   <div class="meter memory">
-                    <p class="label">Memory</p>
+                    <p class="label">{{ t().memory }}</p>
                     <p class="value">{{ percent(usage.memory) }}<span class="unit">%</span></p>
                     <div class="bar" aria-hidden="true"><div class="fill" [style.width.%]="percent(usage.memory)"></div></div>
-                    <p class="detail">{{ usage.memoryUsed }} of {{ usage.memoryTotal }}</p>
+                    <p class="detail">{{ t().of(usage.memoryUsed, usage.memoryTotal) }}</p>
                   </div>
                 }
               </div>
             } @else if (usage.status === 'loading') {
-              <p class="message">Measuring…</p>
+              <p class="message">{{ t().measuring }}</p>
             } @else {
-              <p class="message">CPU and memory use can't be read here.</p>
+              <p class="message">{{ t().unreadable }}</p>
             }
           }
         }
@@ -54,13 +55,13 @@ const SAMPLE_EVERY_MS = 2000;
             <dl class="details">
               @if (details.processor; as processor) {
                 <div class="row">
-                  <dt>Processor</dt>
+                  <dt>{{ t().processor }}</dt>
                   <dd>{{ processor }}</dd>
                 </div>
               }
               @if (details.network; as network) {
                 <div class="row">
-                  <dt>Network</dt>
+                  <dt>{{ t().network }}</dt>
                   <dd [class.offline]="!network.online">{{ network.summary }}</dd>
                 </div>
               }
@@ -69,7 +70,7 @@ const SAMPLE_EVERY_MS = 2000;
         }
 
         @if (nothingShown()) {
-          <p class="message">Everything is hidden. Choose what to show in Settings › System.</p>
+          <p class="message">{{ t().nothing }}</p>
         }
       </div>
     }
@@ -78,6 +79,28 @@ const SAMPLE_EVERY_MS = 2000;
 })
 export class SystemWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      cores: (cores: number) => `${cores} cores`,
+      memory: 'Memory',
+      of: (used: string, total: string) => `${used} of ${total}`,
+      measuring: 'Measuring…',
+      unreadable: "CPU and memory use can't be read here.",
+      processor: 'Processor',
+      network: 'Network',
+      nothing: 'Everything is hidden. Choose what to show in Settings › System.',
+    },
+    de: {
+      cores: (cores) => `${cores} Kerne`,
+      memory: 'Arbeitsspeicher',
+      of: (used, total) => `${used} von ${total}`,
+      measuring: 'Wird gemessen …',
+      unreadable: 'CPU- und Speicherauslastung können hier nicht gelesen werden.',
+      processor: 'Prozessor',
+      network: 'Netzwerk',
+      nothing: 'Alles ist ausgeblendet. Wähle in Einstellungen › System, was gezeigt wird.',
+    },
+  });
   /** The sparkline's width in its own units: one unit per reading. */
   protected readonly width = CPU_HISTORY - 1;
   private timer: ReturnType<typeof setInterval> | undefined;

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { StateDocumentError, type BackupFile } from '../../../core';
+import { localized } from '../../i18n';
 import { WebOSCore } from '../../webos-core';
 import { saveBackup } from './save-backup';
 
@@ -16,14 +17,11 @@ type Outcome = { kind: 'imported'; fileName: string } | { kind: 'failed'; reason
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="settings-backup">
-      <h3 id="settings-backup" class="section-heading">Backup</h3>
-      <p class="hint">
-        Save all your webOS data (Todos, Notes, Countdowns, the Desktop layout and your settings) to a file, and bring it
-        back later or on another machine.
-      </p>
+      <h3 id="settings-backup" class="section-heading">{{ t().heading }}</h3>
+      <p class="hint">{{ t().hint }}</p>
       <div class="actions">
-        <button type="button" class="button" (click)="exportBackup()">Export</button>
-        <button type="button" class="button" (click)="fileInput.click()">Import…</button>
+        <button type="button" class="button" (click)="exportBackup()">{{ t().export }}</button>
+        <button type="button" class="button" (click)="fileInput.click()">{{ t().import }}</button>
         <input
           #fileInput
           type="file"
@@ -36,21 +34,20 @@ type Outcome = { kind: 'imported'; fileName: string } | { kind: 'failed'; reason
       @if (chosen(); as file) {
         <div class="confirm" role="alert">
           <p>
-            Replace <strong>all</strong> your webOS data with “{{ file.fileName }}”? This can't be undone, so export first
-            if you might want what you have now.
+            {{ t().replaceBefore }}<strong>{{ t().all }}</strong>{{ t().replaceAfter(file.fileName) }}
           </p>
           <div class="confirm-actions">
-            <button type="button" class="button danger" (click)="importChosen(file)">Replace</button>
-            <button type="button" class="button" (click)="chosen.set(undefined)">Cancel</button>
+            <button type="button" class="button danger" (click)="importChosen(file)">{{ t().replace }}</button>
+            <button type="button" class="button" (click)="chosen.set(undefined)">{{ t().cancel }}</button>
           </div>
         </div>
       }
 
       @if (outcome(); as outcome) {
         @if (outcome.kind === 'imported') {
-          <p class="outcome" role="status">Imported “{{ outcome.fileName }}”.</p>
+          <p class="outcome" role="status">{{ t().imported(outcome.fileName) }}</p>
         } @else {
-          <p class="outcome failed" role="alert">Nothing was imported. {{ outcome.reason }}</p>
+          <p class="outcome failed" role="alert">{{ t().nothing }} {{ outcome.reason }}</p>
         }
       }
     </section>
@@ -94,6 +91,38 @@ type Outcome = { kind: 'imported'; fileName: string } | { kind: 'failed'; reason
 })
 export class BackupSettings {
   private readonly webos = inject(WebOSCore);
+  protected readonly t = localized({
+    en: {
+      heading: 'Backup',
+      hint: 'Save all your webOS data (Todos, Notes, Countdowns, the Desktop layout and your settings) to a file, and bring it back later or on another machine.',
+      export: 'Export',
+      import: 'Import…',
+      replaceBefore: 'Replace ',
+      all: 'all',
+      replaceAfter: (file: string) => ` your webOS data with “${file}”? This can't be undone, so export first if you might want what you have now.`,
+      replace: 'Replace',
+      cancel: 'Cancel',
+      imported: (file: string) => `Imported “${file}”.`,
+      nothing: 'Nothing was imported.',
+      unreadable: 'The file could not be read.',
+      unsaved: 'It could not be saved.',
+    },
+    de: {
+      heading: 'Sicherung',
+      hint: 'Speichere alle deine webOS-Daten (To-dos, Notizen, Countdowns, die Anordnung des Schreibtischs und deine Einstellungen) in einer Datei und hol sie später oder auf einem anderen Gerät zurück.',
+      export: 'Exportieren',
+      import: 'Importieren …',
+      replaceBefore: '',
+      all: 'Alle',
+      replaceAfter: (file) => ` deine webOS-Daten durch „${file}“ ersetzen? Das lässt sich nicht rückgängig machen, also exportiere zuerst, falls du den jetzigen Stand noch brauchst.`,
+      replace: 'Ersetzen',
+      cancel: 'Abbrechen',
+      imported: (file) => `„${file}“ importiert.`,
+      nothing: 'Es wurde nichts importiert.',
+      unreadable: 'Die Datei konnte nicht gelesen werden.',
+      unsaved: 'Sie konnte nicht gespeichert werden.',
+    },
+  });
 
   /** A backup file chosen for import, waiting for the user to confirm. */
   protected readonly chosen = signal<BackupFile | undefined>(undefined);
@@ -115,7 +144,7 @@ export class BackupSettings {
       this.chosen.set({ fileName: file.name, text: await file.text() });
     } catch (error) {
       console.error('webOS could not read the backup file', error);
-      this.outcome.set({ kind: 'failed', reason: 'The file could not be read.' });
+      this.outcome.set({ kind: 'failed', reason: this.t().unreadable });
     }
   }
 
@@ -129,7 +158,7 @@ export class BackupSettings {
         this.outcome.set({ kind: 'failed', reason: error.message });
       } else {
         console.error('webOS could not import a backup', error);
-        this.outcome.set({ kind: 'failed', reason: 'It could not be saved.' });
+        this.outcome.set({ kind: 'failed', reason: this.t().unsaved });
       }
     }
   }

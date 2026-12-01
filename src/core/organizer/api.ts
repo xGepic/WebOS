@@ -1,4 +1,5 @@
 import type { StateDocument } from '../state/state';
+import { languageOf } from '../language';
 import type { Store } from '../store';
 import { greetingFor } from './greeting';
 import * as notes from './notes';
@@ -90,7 +91,7 @@ export function createOrganizer(store: Store): OrganizerApi {
   return {
     profile: {
       name: () => state().profile.name,
-      greeting: () => greetingFor(clock.now(), state().profile.name),
+      greeting: () => greetingFor(clock.now(), state().profile.name, languageOf(state().language)),
       setName: (name) => store.commit({ ...state(), profile: { ...state().profile, name } }),
     },
     todos: {
@@ -109,7 +110,7 @@ export function createOrganizer(store: Store): OrganizerApi {
       move: (id, toIndex) => commitTodos((list) => todos.moveTodo(list, id, toIndex)),
     },
     notes: {
-      list: () => notes.listNotes(state(), clock.now()),
+      list: () => notes.listNotes(state(), clock.now(), languageOf(state().language)),
       async create(body = '') {
         const id = crypto.randomUUID();
         await commitSelection(id, { ...state(), notes: notes.createNote(state().notes, { id, body }, clock.now().getTime()) });
@@ -122,9 +123,9 @@ export function createOrganizer(store: Store): OrganizerApi {
           notes: notes.deleteNote(state().notes, id),
           pinnedNoteId: state().pinnedNoteId === id ? null : state().pinnedNoteId,
         }),
-      selected: () => notes.listedNote(state(), shownNoteId, clock.now()),
+      selected: () => notes.listedNote(state(), shownNoteId, clock.now(), languageOf(state().language)),
       select: (id) => commitSelection(id),
-      forWidget: () => notes.listedNote(state(), notes.shownNoteId(state().notes, state().pinnedNoteId), clock.now()),
+      forWidget: () => notes.listedNote(state(), notes.shownNoteId(state().notes, state().pinnedNoteId), clock.now(), languageOf(state().language)),
       async pin(id) {
         if (state().pinnedNoteId === id || !state().notes.some((note) => note.id === id)) return;
         await store.commit({ ...state(), pinnedNoteId: id });

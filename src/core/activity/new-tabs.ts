@@ -1,4 +1,5 @@
 import { formatShortDate } from '../format';
+import { texts, type Language } from '../language';
 import { isRecord } from '../guards';
 import { isoDate } from '../time/calendar';
 
@@ -32,7 +33,8 @@ export interface NewTabsView {
   most: number;
 }
 
-const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+/** Each weekday's letter, Sunday first, as `Date.getDay` counts. */
+const letters = texts({ en: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], de: ['S', 'M', 'D', 'M', 'D', 'F', 'S'] });
 
 /** Today and the six days before it, oldest first, as local dates at midnight. */
 function shownDays(now: Date): Date[] {
@@ -60,14 +62,14 @@ export function withNewTab(counts: unknown, now: Date): NewTabCounts {
   );
 }
 
-export function newTabsView(counts: unknown, now: Date): NewTabsView {
+export function newTabsView(counts: unknown, now: Date, language: Language): NewTabsView {
   const today = isoDate(now);
   const days = shownDays(now).map((day): NewTabDay => {
     const date = isoDate(day);
     return {
       date,
-      letter: LETTERS[day.getDay()],
-      label: formatShortDate(day),
+      letter: letters(language)[day.getDay()],
+      label: formatShortDate(day, language),
       count: countOn(counts, date),
       today: date === today,
     };

@@ -29,17 +29,14 @@ import { TodosWidget } from '../todos-widget/todos-widget';
 import { TopSitesWidget } from '../top-sites-widget/top-sites-widget';
 import { WeatherWidget } from '../weather-widget/weather-widget';
 import { WorldClockWidget } from '../world-clock-widget/world-clock-widget';
+import { localized } from '../i18n';
 import { WebOSCore } from '../webos-core';
 import { WindowState } from '../window/window-state';
 import { DesktopEditor } from './desktop-editor';
 import { GridDrag, type GridDrop } from './grid-drag';
 import { WidgetStack } from './widget-stack';
 
-const SIZE_OPTIONS: readonly { size: WidgetSize; name: string }[] = [
-  { size: 'S', name: 'Small' },
-  { size: 'M', name: 'Medium' },
-  { size: 'L', name: 'Large' },
-];
+const SIZES: readonly WidgetSize[] = ['S', 'M', 'L'];
 
 /** How far the menu stays from the window's edges. */
 const MENU_MARGIN = 8;
@@ -132,22 +129,22 @@ const MENU_MARGIN = 8;
                 tabindex="0"
                 role="group"
                 [attr.data-widget]="placed.widget"
-                [attr.aria-label]="describe(placed) + ' Drag it, or use the arrow keys, to move it.'"
+                [attr.aria-label]="describe(placed) + ' ' + t().dragHint"
                 (keydown)="moveWithKeys(placed, $event)"
               >
                 <span class="name">
                   {{ webos.widgetName(shown) }}
                   @if (placed.stack; as stack) {
-                    · {{ stack.indexOf(shown) + 1 }} of {{ stack.length }}
+                    · {{ t().position(stack.indexOf(shown) + 1, stack.length) }}
                   }
                 </span>
                 @if (placed.stack; as stack) {
-                  <div class="edit-dots" role="group" aria-label="Widgets in this stack">
+                  <div class="edit-dots" role="group" [attr.aria-label]="t().inStack">
                     @for (member of stack; track member) {
                       <button
                         type="button"
                         class="widget-stack-dot"
-                        [attr.aria-label]="'Show ' + webos.widgetName(member)"
+                        [attr.aria-label]="t().show(webos.widgetName(member))"
                         [attr.aria-current]="member === shown ? 'true' : null"
                         [title]="webos.widgetName(member)"
                         (click)="showInStack(member)"
@@ -158,33 +155,33 @@ const MENU_MARGIN = 8;
                 <div class="edit-controls">
                   @if (source) {
                     @if (source === placed.widget) {
-                      <button type="button" class="button material" (click)="stopStacking()">Cancel</button>
+                      <button type="button" class="button material" (click)="stopStacking()">{{ t().cancel }}</button>
                     } @else if (canStack(source, placed.widget)) {
-                      <button type="button" class="button stack-here" (click)="stackOnto(source, placed)">Stack here</button>
+                      <button type="button" class="button stack-here" (click)="stackOnto(source, placed)">{{ t().stackHere }}</button>
                     }
                   } @else {
-                    <div class="segmented material" role="group" aria-label="Size">
-                      @for (option of sizeOptions; track option.size) {
+                    <div class="segmented material" role="group" [attr.aria-label]="t().size">
+                      @for (size of sizes; track size) {
                         <button
                           type="button"
                           class="button"
-                          [attr.aria-pressed]="placed.size === option.size"
-                          [attr.aria-label]="option.name"
-                          [disabled]="!fitsSize(placed, option.size)"
-                          [title]="fitsSize(placed, option.size) ? '' : 'Not every Widget in this stack has this size'"
-                          (click)="resize(placed, option)"
+                          [attr.aria-pressed]="placed.size === size"
+                          [attr.aria-label]="t().sizes[size]"
+                          [disabled]="!fitsSize(placed, size)"
+                          [title]="fitsSize(placed, size) ? '' : t().sizeUnfit"
+                          (click)="resize(placed, size)"
                         >
-                          {{ option.size }}
+                          {{ size }}
                         </button>
                       }
                     </div>
                     @if (hasStackTargets(placed)) {
-                      <button type="button" class="button material" (click)="startStacking(placed)">Stack…</button>
+                      <button type="button" class="button material" (click)="startStacking(placed)">{{ t().stack }}</button>
                     }
                     @if (placed.stack) {
-                      <button type="button" class="button material" (click)="unstack(placed)">Unstack</button>
+                      <button type="button" class="button material" (click)="unstack(placed)">{{ t().unstack }}</button>
                     }
-                    <button type="button" class="button material" (click)="hide(placed)">Hide</button>
+                    <button type="button" class="button material" (click)="hide(placed)">{{ t().hide }}</button>
                   }
                 </div>
               </div>
@@ -208,12 +205,12 @@ const MENU_MARGIN = 8;
         #menu
         class="context-menu material material-raised"
         role="menu"
-        aria-label="Desktop"
+        [attr.aria-label]="t().desktop"
         [style.left.px]="at.x"
         [style.top.px]="at.y"
         (focusout)="closeMenuWhenFocusLeaves($event)"
       >
-        <button type="button" role="menuitem" class="menu-item" (click)="editDesktop()">Edit Desktop</button>
+        <button type="button" role="menuitem" class="menu-item" (click)="editDesktop()">{{ t().editDesktop }}</button>
       </div>
     }
 
@@ -410,7 +407,55 @@ export class Desktop {
   private readonly editLayers = viewChildren<ElementRef<HTMLElement>>('editLayer');
   private readonly menuElement = viewChildren<ElementRef<HTMLElement>>('menu');
 
-  protected readonly sizeOptions = SIZE_OPTIONS;
+  protected readonly sizes = SIZES;
+  protected readonly t = localized({
+    en: {
+      desktop: 'Desktop',
+      editDesktop: 'Edit Desktop',
+      dragHint: 'Drag it, or use the arrow keys, to move it.',
+      position: (index: number, count: number) => `${index} of ${count}`,
+      inStack: 'Widgets in this stack',
+      show: (widget: string) => `Show ${widget}`,
+      cancel: 'Cancel',
+      stackHere: 'Stack here',
+      size: 'Size',
+      sizes: { S: 'Small', M: 'Medium', L: 'Large' } as Record<WidgetSize, string>,
+      sizeUnfit: 'Not every Widget in this stack has this size',
+      stack: 'Stack…',
+      unstack: 'Unstack',
+      hide: 'Hide',
+      noRoomToMove: (widget: string) => `No room to move ${widget} there: a Widget it would push aside has nowhere to go.`,
+      noRoomToResize: (widget: string, size: WidgetSize) =>
+        `No room to make ${widget} ${{ S: 'small', M: 'medium', L: 'large' }[size]}: a Widget it would push aside has nowhere to go.`,
+      describeStack: (count: number, widget: string) => `Stack of ${count} Widgets, showing ${widget}.`,
+      describeWidget: (widget: string) => `${widget} Widget.`,
+      cantStack: (widget: string, onto: string) => `${widget} can't be stacked on ${onto}.`,
+      noRoomToUnstack: (widget: string) => `No room to take ${widget} out of the stack. Make some space first.`,
+    },
+    de: {
+      desktop: 'Schreibtisch',
+      editDesktop: 'Schreibtisch bearbeiten',
+      dragHint: 'Zum Verschieben ziehen oder die Pfeiltasten verwenden.',
+      position: (index, count) => `${index} von ${count}`,
+      inStack: 'Widgets in diesem Stapel',
+      show: (widget) => `„${widget}“ zeigen`,
+      cancel: 'Abbrechen',
+      stackHere: 'Hier stapeln',
+      size: 'Größe',
+      sizes: { S: 'Klein', M: 'Mittel', L: 'Groß' },
+      sizeUnfit: 'Nicht jedes Widget in diesem Stapel hat diese Größe',
+      stack: 'Stapeln …',
+      unstack: 'Aus Stapel nehmen',
+      hide: 'Ausblenden',
+      noRoomToMove: (widget) => `Kein Platz, um „${widget}“ dorthin zu verschieben: Ein Widget, das ausweichen müsste, hat keinen Platz.`,
+      noRoomToResize: (widget, size) =>
+        `Kein Platz, um „${widget}“ ${{ S: 'klein', M: 'mittelgroß', L: 'groß' }[size]} zu machen: Ein Widget, das ausweichen müsste, hat keinen Platz.`,
+      describeStack: (count, widget) => `Stapel aus ${count} Widgets, zeigt „${widget}“.`,
+      describeWidget: (widget) => `Widget „${widget}“.`,
+      cantStack: (widget, onto) => `„${widget}“ kann nicht auf „${onto}“ gestapelt werden.`,
+      noRoomToUnstack: (widget) => `Kein Platz, um „${widget}“ aus dem Stapel zu nehmen. Schaffe zuerst etwas Platz.`,
+    },
+  });
   /** Where the context menu is open, if it is. */
   protected readonly menu = signal<{ x: number; y: number } | undefined>(undefined);
   /** Where a dragged Widget would land, outlined while dragging. */
@@ -502,7 +547,7 @@ export class Desktop {
     this.changeLayout((core) => core.desktop.move(placed.widget, cell.column, cell.row), {
       moving: placed.widget,
       afterCapture: release,
-      refused: `No room to move ${this.webos.widgetName(placed.widget)} there: a Widget it would push aside has nowhere to go.`,
+      refused: this.t().noRoomToMove(this.webos.widgetName(placed.widget)),
     });
   }
 
@@ -516,14 +561,14 @@ export class Desktop {
       moving: placed.widget,
       // Widgets are kept in reading order, so a move can move it in the page and lose focus.
       refocus: placed.widget,
-      refused: `No room to move ${this.webos.widgetName(placed.widget)} there: a Widget it would push aside has nowhere to go.`,
+      refused: this.t().noRoomToMove(this.webos.widgetName(placed.widget)),
     });
   }
 
-  protected resize(placed: PlacedWidget, option: (typeof SIZE_OPTIONS)[number]): void {
-    this.changeLayout((core) => core.desktop.resize(placed.widget, option.size), {
+  protected resize(placed: PlacedWidget, size: WidgetSize): void {
+    this.changeLayout((core) => core.desktop.resize(placed.widget, size), {
       refocus: placed.widget,
-      refused: `No room to make ${this.webos.widgetName(placed.widget)} ${option.name.toLowerCase()}: a Widget it would push aside has nowhere to go.`,
+      refused: this.t().noRoomToResize(this.webos.widgetName(placed.widget), size),
     });
   }
 
@@ -536,7 +581,7 @@ export class Desktop {
   /** The edit outline's name for a Widget or a stack, for screen readers. */
   protected describe(placed: PlacedWidget): string {
     const name = this.webos.widgetName(placed.shown ?? placed.widget);
-    return placed.stack ? `Stack of ${placed.stack.length} Widgets, showing ${name}.` : `${name} Widget.`;
+    return placed.stack ? this.t().describeStack(placed.stack.length, name) : this.t().describeWidget(name);
   }
 
   /** Whether stacking `widget` onto `onto` would be accepted. */
@@ -573,7 +618,7 @@ export class Desktop {
     this.editor.stopStacking();
     this.changeLayout((core) => core.desktop.stack(source, onto.widget), {
       refocus: onto.widget,
-      refused: `${this.webos.widgetName(source)} can't be stacked on ${this.webos.widgetName(onto.widget)}.`,
+      refused: this.t().cantStack(this.webos.widgetName(source), this.webos.widgetName(onto.widget)),
     });
   }
 
@@ -582,7 +627,7 @@ export class Desktop {
     const widget = placed.shown ?? placed.widget;
     this.changeLayout((core) => core.desktop.unstack(widget), {
       refocus: widget,
-      refused: `No room to take ${this.webos.widgetName(widget)} out of the stack. Make some space first.`,
+      refused: this.t().noRoomToUnstack(this.webos.widgetName(widget)),
     });
   }
 

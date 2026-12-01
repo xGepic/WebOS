@@ -172,6 +172,6 @@ describe('the GitHub Widget', () => {
 
     expect(migrated.webos.desktop.hidden()).toContain('github');
     expect(migrated.webos.github.view()).toEqual({ status: 'no-token' });
-    expect(await migrated.storage.read()).toMatchObject({ schemaVersion: 31, github: { token: '', commits: null } });
+    expect(await migrated.storage.read()).toMatchObject({ schemaVersion: 32, github: { token: '', commits: null } });
   });
 });

@@ -1,4 +1,5 @@
 import type { VisitedPage } from '../edges';
+import { texts, type Language } from '../language';
 import { MINUTE_MS, formatWhen } from '../format';
 
 /** A page from the browser's history, as the Recent Widget lists it. */
@@ -25,17 +26,23 @@ function siteOf(url: string): string {
   }
 }
 
-function when(visitedAt: number, now: Date): string {
+const text = texts({
+  en: { justNow: 'Just now', ago: (time: string) => `${time} ago` },
+  de: { justNow: 'Gerade eben', ago: (time) => `vor ${time}` },
+});
+
+function when(visitedAt: number, now: Date, language: Language): string {
+  const words = text(language);
   const minutes = Math.floor((now.getTime() - visitedAt) / MINUTE_MS);
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1) return words.justNow;
+  if (minutes < 60) return words.ago(`${minutes} min`);
   const visited = new Date(visitedAt);
-  if (visited.toDateString() === now.toDateString()) return `${Math.floor(minutes / 60)} h ago`;
-  return formatWhen(visited, now);
+  if (visited.toDateString() === now.toDateString()) return words.ago(`${Math.floor(minutes / 60)} h`);
+  return formatWhen(visited, now, language);
 }
 
 /** The pages last visited, latest first, each once, at most `RECENT_PAGES`. */
-export function recentPages(pages: readonly VisitedPage[], now: Date): RecentPage[] {
+export function recentPages(pages: readonly VisitedPage[], now: Date, language: Language): RecentPage[] {
   const seen = new Set<string>();
   return [...pages]
     .filter(onTheWeb)
@@ -44,6 +51,6 @@ export function recentPages(pages: readonly VisitedPage[], now: Date): RecentPag
     .slice(0, RECENT_PAGES)
     .map((page) => {
       const site = siteOf(page.url);
-      return { title: page.title.trim() || site, url: page.url, site, when: when(page.visitedAt, now) };
+      return { title: page.title.trim() || site, url: page.url, site, when: when(page.visitedAt, now, language) };
     });
 }

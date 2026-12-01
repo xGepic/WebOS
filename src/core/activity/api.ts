@@ -1,4 +1,5 @@
 import { FetchError, type BrowserLookup, type Fetch, type NetworkMonitor, type SystemMonitor, type TopSitePage, type VisitedPage } from '../edges';
+import { languageOf } from '../language';
 import { createRefresher } from '../refresher';
 import type { Store } from '../store';
 import * as github from './github';
@@ -107,7 +108,7 @@ export function createActivity(
 
   return {
     recent: {
-      pages: () => recent.recentPages(recentVisits, clock.now()),
+      pages: () => recent.recentPages(recentVisits, clock.now(), languageOf(state().language)),
       async refresh() {
         if (!browser) return;
         try {
@@ -120,7 +121,7 @@ export function createActivity(
       },
     },
     newTabs: {
-      view: () => newTabs.newTabsView(state().newTabs, clock.now()),
+      view: () => newTabs.newTabsView(state().newTabs, clock.now(), languageOf(state().language)),
       count: () => store.commit({ ...state(), newTabs: newTabs.withNewTab(state().newTabs, clock.now()) }),
     },
     github: {
@@ -157,7 +158,7 @@ export function createActivity(
           ...(reading ? { network: { online: reading.online, summary: system.networkSummary(reading) } } : {}),
         };
       },
-      parts: () => system.partChoices(state().systemWidget.hidden),
+      parts: () => system.partChoices(state().systemWidget.hidden, languageOf(state().language)),
       async setShown(part, shown) {
         const hidden = state().systemWidget.hidden;
         if (!hidden.includes(part) === shown) return;
