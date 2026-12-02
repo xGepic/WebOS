@@ -18,7 +18,7 @@ Someone who uses webOS every day, but would rather read German than English, see
 
 The developer tools stay English: Dev Utilities, the GitHub Widget, Settings › GitHub and the Clipboard's Open in … buttons. They are for a developer, and their words (JSON, Base64, UUID, commits) are English anyway.
 
-Austria's holidays keep their Austrian names in both languages: Christtag, Stefanitag, Staatsfeiertag, Mariä Empfängnis. They are what the days are called here, so English shows them too.
+Austria's holidays keep their Austrian names in both languages: Christtag, Stefanitag, Staatsfeiertag, Mariä Empfängnis. So does a bridge day, "Fenstertag". They are what the days are called here, so English shows them too.
 
 What the user writes (Notes, Todos, Clips, Countdowns, city names already chosen) stays as written.
 

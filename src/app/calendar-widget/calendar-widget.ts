@@ -122,7 +122,7 @@ export class CalendarWidget {
       today: 'Today',
       showInToday: 'Show in Today',
       copy: (date: string) => `Copy ${date}`,
-      bridge: (days: number) => `Bridge day: ${days} days off`,
+      bridge: (days: number) => `Fenstertag: ${days} days off`,
       copied: (date: string) => `Copied ${date}`,
       copyFailed: 'Couldn’t copy the date',
     },

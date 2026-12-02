@@ -113,7 +113,7 @@ export class DayView {
       next: 'Next day',
       week: (week: number) => `Week ${week}`,
       holiday: 'Holiday',
-      bridge: 'Bridge day',
+      bridge: 'Fenstertag',
       daysOff: (days: number) => `${days} days off if you take it`,
       countdown: 'Countdown',
       nothing: 'Nothing on this day.',
