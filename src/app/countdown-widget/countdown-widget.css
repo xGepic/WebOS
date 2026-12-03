@@ -80,3 +80,11 @@ li.first .unit {
   font-weight: 400;
   letter-spacing: 0;
 }
+/* Its title wraps onto more lines instead of running past the Widget's edge. */
+li.first .what {
+  align-self: stretch;
+}
+li.first .title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
