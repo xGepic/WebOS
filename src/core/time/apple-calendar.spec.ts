@@ -293,6 +293,7 @@ describe('Coming Up', () => {
     expect(webos.calendar.comingUp()).toEqual({
       title: 'Standup',
       when: 'in 2 days',
+      days: 2,
       date: 'Mon, Nov 16, 9:30 AM',
       calendar: 'Work',
       color: '#1badf8',
@@ -323,6 +324,7 @@ describe('Coming Up', () => {
     expect(webos.calendar.comingUp()).toEqual({
       title: 'Ski trip',
       when: 'Tomorrow',
+      days: 1,
       date: 'Fri, Nov 27',
       calendar: 'Work',
       color: '#1badf8',
@@ -339,6 +341,33 @@ describe('Coming Up', () => {
     const { webos } = await connected({ server });
 
     expect(webos.calendar.comingUp()).toMatchObject({ title: 'Conference', when: 'in 4 days', date: 'Wed, Nov 18' });
+  });
+
+  it('is a Countdown when it comes before the first Event, and on the same day', async () => {
+    const { webos } = await connected();
+    await webos.countdowns.add({ title: 'Release', date: '2026-11-21' });
+    expect(webos.calendar.comingUp()).toMatchObject({ title: 'Standup', when: 'in 2 days' });
+
+    await webos.countdowns.add({ title: 'Race', date: '2026-11-16' });
+    expect(webos.calendar.comingUp()).toEqual({
+      title: 'Race',
+      when: 'in 2 days',
+      days: 2,
+      date: 'Mon, Nov 16',
+      calendar: '',
+      color: '',
+      countdown: true,
+    });
+  });
+
+  it('is the next Countdown without Apple Calendar, leaving out today’s and passed ones', async () => {
+    const { webos } = await setUp();
+    await webos.countdowns.add({ title: 'Today', date: '2026-11-14' });
+    await webos.countdowns.add({ title: 'Last week', date: '2026-11-07' });
+    expect(webos.calendar.comingUp()).toBeUndefined();
+
+    await webos.countdowns.add({ title: 'Race', date: '2026-11-20' });
+    expect(webos.calendar.comingUp()).toMatchObject({ title: 'Race', when: 'in 6 days', countdown: true });
   });
 
   it('moves on at midnight', async () => {

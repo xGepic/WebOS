@@ -93,7 +93,7 @@ import { localized } from '../i18n';
     }
     @if (comingUp(); as next) {
       <div class="coming-up item" role="group" [attr.aria-label]="t().comingUp">
-        <span class="bar" aria-hidden="true" [style.background]="next.color"></span>
+        <span class="bar" aria-hidden="true" [class.countdown]="next.countdown" [style.background]="next.countdown ? null : next.color"></span>
         <span class="what">
           <span class="time">{{ t().comingUp }} · {{ next.when }}</span>
           <span class="title" [title]="next.calendar">{{ next.title }}</span>

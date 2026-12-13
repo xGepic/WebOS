@@ -333,11 +333,15 @@ export function nextEvent(apple: AppleCalendarState, now: Date, language: Langua
   };
 }
 
-/** Coming Up, for the Today Widget: the first Event on a day after today. */
+/** Coming Up, for the Today Widget: the first Event or Countdown on a day after today. */
 export interface ComingUp {
   title: string;
   /** How far its day is from today: "Tomorrow" or "in 6 days". */
   when: string;
+  /** Whole days from today to its day. */
+  days: number;
+  /** Set for a Countdown, which has no calendar: then `calendar` and `color` are empty. */
+  countdown?: true;
   /** Its day and, unless it is all day, when it starts: "Fri, Nov 20, 10:00 PM" or "Fri, Nov 27". */
   date: string;
   /** The calendar's name and colour. */
@@ -364,6 +368,7 @@ export function comingUp(apple: AppleCalendarState, now: Date, language: Languag
   return {
     title: event.title,
     when: relativeDayLabel(daysFrom(now, start), language),
+    days: daysFrom(now, start),
     date: event.allDay ? formatShortDate(start, language) : `${formatShortDate(start, language)}, ${formatTime(start, language)}`,
     calendar: calendar?.name ?? '',
     color: calendar?.color ?? DEFAULT_COLOR,

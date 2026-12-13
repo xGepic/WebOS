@@ -111,7 +111,7 @@ One day in full: its holiday or bridge day, Countdowns and Events. The Today Wid
 _Avoid_: Day detail, agenda, popover
 
 **Coming Up**:
-The first Event on a day after today, with how many days away it is, e.g. "Coming up · in 6 days", shown under the Day View in the Today Widget. It stays the same whichever day the Today Widget shows. Only the synced range is known.
+The first Event or Countdown on a day after today, with how many days away it is, e.g. "Coming up · in 6 days", shown under the Day View in the Today Widget. On the same day a Countdown comes first. It stays the same whichever day the Today Widget shows. Only the synced range of Events is known.
 _Avoid_: Next entry, next appointment, upcoming
 
 **Wallpaper Weather**:

@@ -36,7 +36,7 @@ The Today Widget shows **Coming Up** under the day's list: the first Event on a 
 
 ## Out of Scope
 
-- Countdowns, holidays and bridge days in Coming Up.
+- Holidays and bridge days in Coming Up. (Countdowns joined it later: the first Event or Countdown after today, a Countdown first on the same day.)
 - More than one Event ahead.
 - Clicking Coming Up to step the Today Widget to its day.
 - Coming Up that follows the day shown.

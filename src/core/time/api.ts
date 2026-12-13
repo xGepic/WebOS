@@ -223,7 +223,13 @@ export function createTime(store: Store, server?: CalendarServer): TimeApi {
       describe: (date) => calendar.describeDay(date, clock.now(), language()),
       day,
       nextEvent: () => apple.nextEvent(state().appleCalendar, clock.now(), language()),
-      comingUp: () => apple.comingUp(state().appleCalendar, clock.now(), language()),
+      comingUp() {
+        const event = apple.comingUp(state().appleCalendar, clock.now(), language());
+        // Shown Countdowns are soonest first; one on the same day as the Event goes first, as in the Day View.
+        const next = countdown.shown(state().countdowns, clock.now(), language()).find((candidate) => !candidate.countsUp && candidate.days > 0);
+        if (!next || (event && event.days < next.days)) return event;
+        return { title: next.title, when: next.relative, days: next.days, date: next.label, calendar: '', color: '', countdown: true };
+      },
       addDays: calendar.addDays,
       addMonths: calendar.addMonths,
       offsetOf: (date) => calendar.monthOffset(date, clock.now()),
