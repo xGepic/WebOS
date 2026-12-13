@@ -15,7 +15,7 @@ import { CitySearch } from './city-search';
   template: `
     <section aria-labelledby="settings-weather">
       <h3 id="settings-weather" class="section-heading">{{ t().heading }}</h3>
-      @if (webos.weatherCity(); as city) {
+      @if (weatherCity(); as city) {
         <div class="current">
           <span>{{ describe(city) }}</span>
           <button type="button" class="button" (click)="choose(null)">{{ t().remove }}</button>
@@ -24,7 +24,7 @@ import { CitySearch } from './city-search';
       <webos-city-search
         inputId="settings-city"
         [placeholder]="t().example"
-        [label]="webos.weatherCity() ? t().change : t().city"
+        [label]="weatherCity() ? t().change : t().city"
         (chosen)="choose($event)"
       />
       <p class="hint">{{ t().hint }}</p>
@@ -55,6 +55,7 @@ import { CitySearch } from './city-search';
 })
 export class WeatherSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly weatherCity = this.webos.read((core) => core.weather.city());
   protected readonly t = localized({
     en: {
       heading: 'Weather',

@@ -88,10 +88,12 @@ import { UuidTab } from './uuid-tab';
 })
 export class DevUtilitiesApp {
   private readonly webos = inject(WebOSCore);
+  protected readonly devUtilitiesTab = this.webos.read((core) => core.devUtilities.activeTab());
+  protected readonly devUtilities = this.webos.read((core) => core.devUtilities);
   private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabButton');
 
-  protected readonly tabs = computed(() => this.webos.devUtilities()?.tabs ?? []);
-  protected readonly active = computed(() => this.webos.devUtilitiesTab() ?? 'json');
+  protected readonly tabs = computed(() => this.devUtilities()?.tabs ?? []);
+  protected readonly active = computed(() => this.devUtilitiesTab() ?? 'json');
 
   protected choose(tab: DevUtilitiesTab): void {
     this.webos.send((core) => core.devUtilities.setActiveTab(tab));

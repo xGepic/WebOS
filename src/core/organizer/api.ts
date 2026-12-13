@@ -130,10 +130,7 @@ export function createOrganizer(store: Store): OrganizerApi {
         if (state().pinnedNoteId === id || !state().notes.some((note) => note.id === id)) return;
         await store.commit({ ...state(), pinnedNoteId: id });
       },
-      async unpin() {
-        if (state().pinnedNoteId === null) return;
-        await store.commit({ ...state(), pinnedNoteId: null });
-      },
+      unpin: () => store.set('pinnedNoteId', null),
     },
   };
 }

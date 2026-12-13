@@ -14,7 +14,7 @@ import { WebOSCore } from '../../webos-core';
     <section aria-labelledby="settings-language">
       <h3 id="settings-language" class="section-heading" lang="en">Language · <span lang="de">Sprache</span></h3>
       <div class="segmented" role="group" [attr.aria-label]="t().label">
-        @for (language of webos.languages(); track language.id) {
+        @for (language of languages(); track language.id) {
           <button
             type="button"
             class="button"
@@ -43,6 +43,7 @@ import { WebOSCore } from '../../webos-core';
 })
 export class LanguageSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly languages = this.webos.read((core) => core.language.choices);
   protected readonly t = localized({
     en: { label: 'Language', hint: 'Deutsch shows webOS in Austrian German, with the 24-hour clock. The developer tools stay in English.' },
     de: {

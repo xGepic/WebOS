@@ -15,7 +15,7 @@ import { WindowState } from '../window/window-state';
   host: { class: 'material' },
   template: `
     <h2 class="title-bar">{{ webos.widgetName('world-clock') }}</h2>
-    @if (webos.worldClock(); as cities) {
+    @if (worldClock(); as cities) {
       @if (cities.length) {
         <!-- A click anywhere opens the World Clock App; the list stays scrollable above the control. -->
         <button type="button" class="widget-open" [attr.aria-label]="t().edit" (click)="window.open('world-clock')"></button>
@@ -47,6 +47,7 @@ import { WindowState } from '../window/window-state';
 })
 export class WorldClockWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly worldClock = this.webos.read((core) => core.worldClock.view());
   protected readonly window = inject(WindowState);
   protected readonly t = localized({
     en: { edit: 'Edit World Clock cities', empty: 'See the time where your team is.', add: 'Add cities' },

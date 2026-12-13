@@ -12,7 +12,7 @@ import { WebOSCore } from '../../webos-core';
       <h3 id="settings-system" class="section-heading">{{ t().heading }}</h3>
       <fieldset>
         <legend>{{ t().legend }}</legend>
-        @for (choice of webos.systemParts(); track choice.part) {
+        @for (choice of systemParts(); track choice.part) {
           <label class="part">
             <input type="checkbox" class="checkbox" [checked]="choice.shown" (change)="setShown(choice.part, $event)" />
             {{ choice.name }}
@@ -56,6 +56,7 @@ import { WebOSCore } from '../../webos-core';
 })
 export class SystemSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly systemParts = this.webos.read((core) => core.system.parts());
   protected readonly t = localized({
     en: {
       heading: 'System',

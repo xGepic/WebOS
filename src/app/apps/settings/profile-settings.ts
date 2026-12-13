@@ -18,7 +18,7 @@ import { WebOSCore } from '../../webos-core';
         maxlength="40"
         spellcheck="false"
         [placeholder]="t().placeholder"
-        [value]="webos.name()"
+        [value]="name()"
         (input)="setName($event)"
       />
       <p class="hint">{{ t().hint }}</p>
@@ -45,6 +45,7 @@ import { WebOSCore } from '../../webos-core';
 })
 export class ProfileSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly name = this.webos.read((core) => core.profile.name());
   protected readonly t = localized({
     en: { heading: 'Profile', name: 'Your name', placeholder: 'Add your name', hint: 'The Clock Widget greets you with it. Saved as you type.' },
     de: { heading: 'Profil', name: 'Dein Name', placeholder: 'Deinen Namen eingeben', hint: 'Das Uhr-Widget begrüßt dich damit. Wird beim Tippen gespeichert.' },

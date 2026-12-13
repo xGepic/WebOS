@@ -10,7 +10,7 @@ import { WebOSCore } from '../../webos-core';
     <section aria-labelledby="settings-clipboard">
       <h3 id="settings-clipboard" class="section-heading">{{ t().heading }}</h3>
       <label class="toggle">
-        <input type="checkbox" class="checkbox" [checked]="webos.clipboardShown()" (change)="setShown($event)" />
+        <input type="checkbox" class="checkbox" [checked]="clipboardShown()" (change)="setShown($event)" />
         {{ t().show }}
       </label>
       <p class="hint">{{ t().hint }}</p>
@@ -37,6 +37,7 @@ import { WebOSCore } from '../../webos-core';
 })
 export class ClipboardSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly clipboardShown = this.webos.read((core) => core.clipboardApp.shown());
   protected readonly t = localized({
     en: { heading: 'Clipboard', show: 'Show the Clipboard in the Dock', hint: 'Hiding it keeps your Clips, for when you show it again.' },
     de: {

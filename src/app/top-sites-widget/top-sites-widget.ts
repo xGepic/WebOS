@@ -19,7 +19,7 @@ import { WebOSCore } from '../webos-core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.size-m]': "size() === 'M'", '(document:visibilitychange)': 'refreshWhenShown()' },
   template: `
-    @if (webos.topSites(); as sites) {
+    @if (topSites(); as sites) {
       @if (sites.length) {
         <ul [attr.aria-label]="webos.widgetName('top-sites')">
           @for (site of sites; track site.url) {
@@ -41,6 +41,7 @@ import { WebOSCore } from '../webos-core';
 export class TopSitesWidget {
   readonly size = input.required<WidgetSize>();
   protected readonly webos = inject(WebOSCore);
+  protected readonly topSites = this.webos.read((core) => core.topSites.sites());
   protected readonly t = localized({
     en: { empty: 'The sites you visit most will show up here.' },
     de: { empty: 'Hier erscheinen die Seiten, die du am häufigsten besuchst.' },

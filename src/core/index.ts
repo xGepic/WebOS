@@ -120,6 +120,10 @@ export async function createWebOS({ storage, clock, browser, fetch, system, cale
       adopt(next);
       return storage.write(next);
     },
+    async set(field, value) {
+      if (state[field] === value) return;
+      await store.commit({ ...state, [field]: value });
+    },
     async replace(next) {
       const safe = withSafeLayout(next);
       await storage.write(safe);

@@ -19,6 +19,7 @@ const STARTED_GRACE_MS = 2_000;
 @Injectable({ providedIn: 'root' })
 export class AmbientMode {
   private readonly webos = inject(WebOSCore);
+  protected readonly ambientAfter = this.webos.read((core) => core.ambient.after());
   private readonly shown = signal(false);
   /** Whether the Ambient screen shows. */
   readonly on = this.shown.asReadonly();
@@ -69,7 +70,7 @@ export class AmbientMode {
     for (const [target, type, listener, options] of listeners) target.addEventListener(type, listener, options);
 
     const timer = setInterval(() => {
-      const after = this.webos.ambientAfter();
+      const after = this.ambientAfter();
       if (after == null || document.hidden || this.shown()) return;
       if (Date.now() - this.lastActive >= after * MINUTE_MS) this.shown.set(true);
     }, CHECK_EVERY_MS);

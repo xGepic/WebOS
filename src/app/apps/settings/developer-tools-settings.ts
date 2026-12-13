@@ -10,7 +10,7 @@ import { WebOSCore } from '../../webos-core';
     <section aria-labelledby="settings-developer-tools">
       <h3 id="settings-developer-tools" class="section-heading">{{ t().heading }}</h3>
       <label class="toggle">
-        <input type="checkbox" class="checkbox" [checked]="webos.developerTools()" (change)="setShown($event)" />
+        <input type="checkbox" class="checkbox" [checked]="developerTools()" (change)="setShown($event)" />
         {{ t().show }}
       </label>
       <p class="hint">{{ t().hint }}</p>
@@ -37,6 +37,7 @@ import { WebOSCore } from '../../webos-core';
 })
 export class DeveloperToolsSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly developerTools = this.webos.read((core) => core.developerTools.shown());
   protected readonly t = localized({
     en: {
       heading: 'Developer tools',

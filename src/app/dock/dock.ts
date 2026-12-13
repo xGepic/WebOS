@@ -151,7 +151,7 @@ export class Dock {
   protected readonly t = localized({ en: { done: 'Done' }, de: { done: 'Fertig' } });
   /** The App icons, in Dock order. */
   private readonly icons = viewChildren<ElementRef<HTMLButtonElement>>('appIcon');
-  protected readonly dockedApps = computed(() => this.webos.dockedApps() ?? []);
+  protected readonly dockedApps = computed(() => this.webos.get((core) => core.dockedApps()) ?? []);
   private readonly done = viewChild<ElementRef<HTMLButtonElement>>('done');
 
   constructor() {

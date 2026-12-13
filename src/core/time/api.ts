@@ -216,10 +216,7 @@ export function createTime(store: Store, server?: CalendarServer): TimeApi {
       date: () => formatDate(clock.now(), language()),
       hands: () => clockHands(clock.now()),
       face: () => clockFaceOf(state().clockFace),
-      async setFace(face) {
-        if (clockFaceOf(state().clockFace) === face) return;
-        await store.commit({ ...state(), clockFace: face });
-      },
+      setFace: (face) => store.set('clockFace', face),
     },
     calendar: {
       month: (offset = 0) => calendar.monthView(clock.now(), language(), offset, marksFor(offset)),

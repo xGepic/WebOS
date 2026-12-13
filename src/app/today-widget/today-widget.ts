@@ -19,7 +19,7 @@ import { SelectedDay } from './selected-day';
       <webos-day-view
         [day]="day"
         [isToday]="!selected.pickedDate()"
-        [comingUp]="webos.comingUp()"
+        [comingUp]="comingUp()"
         (back)="selected.reset()"
         (step)="selected.step($event)"
       />
@@ -43,7 +43,8 @@ import { SelectedDay } from './selected-day';
 })
 export class TodayWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly comingUp = this.webos.read((core) => core.calendar.comingUp());
   protected readonly selected = inject(SelectedDay);
 
-  protected readonly day = computed(() => this.webos.calendar.day(this.selected.date() ?? ''));
+  protected readonly day = computed(() => this.webos.get((core) => core.calendar.day(this.selected.date() ?? '')));
 }

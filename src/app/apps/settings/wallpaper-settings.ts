@@ -14,14 +14,14 @@ import { WebOSCore } from '../../webos-core';
       <fieldset>
         <legend class="visually-hidden">{{ t().heading }}</legend>
         <div class="choices">
-          @for (wallpaper of webos.wallpapers(); track wallpaper.id) {
+          @for (wallpaper of wallpapers(); track wallpaper.id) {
             <label class="choice">
               <input
                 type="radio"
                 name="wallpaper"
                 class="visually-hidden"
                 [value]="wallpaper.id"
-                [checked]="wallpaper.id === webos.wallpaper()"
+                [checked]="wallpaper.id === current()"
                 (change)="choose(wallpaper.id)"
               />
               <span class="preview" [attr.data-wallpaper]="wallpaper.id" aria-hidden="true"></span>
@@ -31,7 +31,7 @@ import { WebOSCore } from '../../webos-core';
         </div>
       </fieldset>
       <label class="weather">
-        <input type="checkbox" class="checkbox" [checked]="webos.showsWallpaperWeather()" (change)="setShowsWeather($event)" />
+        <input type="checkbox" class="checkbox" [checked]="showsWallpaperWeather()" (change)="setShowsWeather($event)" />
         {{ t().weather }}
       </label>
       <p class="hint">{{ t().hint }}</p>
@@ -116,6 +116,9 @@ import { WebOSCore } from '../../webos-core';
 })
 export class WallpaperSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly current = this.webos.read((core) => core.wallpaper.current());
+  protected readonly wallpapers = this.webos.read((core) => core.wallpaper.choices);
+  protected readonly showsWallpaperWeather = this.webos.read((core) => core.wallpaper.showsWeather());
   protected readonly t = localized({
     en: {
       heading: 'Wallpaper',

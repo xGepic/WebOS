@@ -27,12 +27,13 @@ import { Output } from './output';
 })
 export class UuidTab {
   private readonly webos = inject(WebOSCore);
+  protected readonly devUtilities = this.webos.read((core) => core.devUtilities);
   /** One is ready as soon as the tab opens. */
-  protected readonly generated = signal<readonly string[]>(this.webos.devUtilities()?.uuids(1) ?? []);
+  protected readonly generated = signal<readonly string[]>(this.devUtilities()?.uuids(1) ?? []);
   protected readonly lines = computed(() => this.generated().join('\n'));
 
   protected generate(count: number, event: Event): void {
     event.preventDefault();
-    this.generated.set(this.webos.devUtilities()?.uuids(count) ?? []);
+    this.generated.set(this.devUtilities()?.uuids(count) ?? []);
   }
 }

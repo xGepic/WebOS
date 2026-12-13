@@ -23,7 +23,7 @@ import { saveBackup } from '../settings/save-backup';
       <p class="version">{{ version ? t().version(version) : t().development }}</p>
     </div>
 
-    @if (webos.about(); as about) {
+    @if (about(); as about) {
       <dl class="facts">
         <div>
           <dt>{{ t().data }}</dt>
@@ -33,7 +33,7 @@ import { saveBackup } from '../settings/save-backup';
           <dt>{{ t().storage }}</dt>
           <dd>{{ about.storage }}</dd>
         </div>
-        @if (webos.developerTools()) {
+        @if (developerTools()) {
           <div>
             <dt>{{ t().format }}</dt>
             <dd>{{ t().schema(about.schemaVersion) }}</dd>
@@ -124,6 +124,13 @@ import { saveBackup } from '../settings/save-backup';
 })
 export class AboutApp {
   protected readonly webos = inject(WebOSCore);
+  protected readonly developerTools = this.webos.read((core) => core.developerTools.shown());
+  protected readonly openTodos = this.webos.read((core) => core.todos.open());
+  protected readonly completedTodos = this.webos.read((core) => core.todos.completed());
+  protected readonly notes = this.webos.read((core) => core.notes.list());
+  protected readonly clips = this.webos.read((core) => core.clips.list());
+  protected readonly about = this.webos.read((core) => core.about.view());
+  protected readonly countdowns = this.webos.read((core) => core.countdowns.list());
   protected readonly version = extensionVersion();
   protected readonly t = localized({
     en: {
@@ -164,12 +171,12 @@ export class AboutApp {
   protected readonly contents = computed(() => {
     const kinds = this.t().kinds;
     const count = (n: number, [one, many]: [string, string]) => `${n} ${n === 1 ? one : many}`;
-    const todos = (this.webos.openTodos()?.length ?? 0) + (this.webos.completedTodos()?.length ?? 0);
+    const todos = (this.openTodos()?.length ?? 0) + (this.completedTodos()?.length ?? 0);
     return [
-      count(this.webos.notes()?.length ?? 0, kinds.notes),
+      count(this.notes()?.length ?? 0, kinds.notes),
       count(todos, kinds.todos),
-      count(this.webos.clips()?.length ?? 0, kinds.clips),
-      count(this.webos.countdowns()?.length ?? 0, kinds.countdowns),
+      count(this.clips()?.length ?? 0, kinds.clips),
+      count(this.countdowns()?.length ?? 0, kinds.countdowns),
     ].join(' · ');
   });
 

@@ -81,15 +81,15 @@ const MENU_MARGIN = 8;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.editing]': 'editor.editing()',
-    '[style.--grid-columns]': 'webos.grid()?.columns',
-    '[style.--grid-rows]': 'webos.grid()?.rows',
+    '[style.--grid-columns]': 'grid()?.columns',
+    '[style.--grid-rows]': 'grid()?.rows',
     '(document:contextmenu)': 'openMenu($event)',
     '(document:pointerdown)': 'closeMenuOnOutsideClick($event)',
     '(document:keydown.escape)': 'onEscape()',
     '(window:blur)': 'closeMenu()',
   },
   template: `
-    @for (placed of webos.layout(); track placed.widget) {
+    @for (placed of layout(); track placed.widget) {
       <div
         #slot
         class="placement"
@@ -397,6 +397,9 @@ const MENU_MARGIN = 8;
 })
 export class Desktop {
   protected readonly webos = inject(WebOSCore);
+  protected readonly grid = this.webos.read((core) => core.desktop.grid);
+  protected readonly widgets = this.webos.read((core) => core.desktop.widgets);
+  protected readonly layout = this.webos.read((core) => core.desktop.layout());
   protected readonly editor = inject(DesktopEditor);
   private readonly window = inject(WindowState);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -537,7 +540,7 @@ export class Desktop {
   }
 
   protected showDropTarget(placed: PlacedWidget, cell: GridCell): void {
-    const fitted = this.webos.fitOnGrid(placed.widget, placed.size, cell);
+    const fitted = this.webos.get((core) => core.desktop.fitOnGrid(placed.widget, placed.size, cell));
     this.dropTarget.set(fitted && { ...fitted, columns: placed.columns, rows: placed.rows });
   }
 
@@ -586,17 +589,17 @@ export class Desktop {
 
   /** Whether stacking `widget` onto `onto` would be accepted. */
   protected canStack(widget: WidgetId, onto: WidgetId): boolean {
-    return this.webos.canStack(widget, onto);
+    return this.webos.get((core) => core.desktop.canStack(widget, onto)) ?? false;
   }
 
   /** Whether there is a Widget on the Desktop this one could be stacked onto. */
   protected hasStackTargets(placed: PlacedWidget): boolean {
-    return (this.webos.layout() ?? []).some((other) => other.widget !== placed.widget && this.canStack(placed.widget, other.widget));
+    return (this.layout() ?? []).some((other) => other.widget !== placed.widget && this.canStack(placed.widget, other.widget));
   }
 
   /** Whether every Widget in a stack covers the same cells at `size`; always for a Widget on its own. */
   protected fitsSize(placed: PlacedWidget, size: WidgetSize): boolean {
-    const widgets = this.webos.widgets();
+    const widgets = this.widgets();
     if (!placed.stack || !widgets) return true;
     const [first, ...rest] = placed.stack.map((widget) => widgets[widget].sizes[size]);
     return rest.every((span) => span.columns === first.columns && span.rows === first.rows);

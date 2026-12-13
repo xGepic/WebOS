@@ -146,7 +146,7 @@ export class CalendarWidget {
   protected readonly active = signal<string | undefined>(undefined);
   protected readonly selected = inject(SelectedDay);
 
-  protected readonly month = computed(() => this.webos.calendar.month(this.offset()));
+  protected readonly month = computed(() => this.webos.get((core) => core.calendar.month(this.offset())));
   /** Whether the current month is in view and no other day is picked, so Today has nothing to do. */
   protected readonly onToday = computed(() => (this.month()?.current ?? true) && !this.selected.pickedDate());
 
@@ -154,7 +154,7 @@ export class CalendarWidget {
     // A day picked, here or by stepping in the Today Widget, brings its month into view.
     effect(() => {
       const picked = this.selected.pickedDate();
-      if (picked) untracked(() => this.offset.set(this.webos.calendar.offsetOf(picked)));
+      if (picked) untracked(() => this.offset.set(this.webos.get((core) => core.calendar.offsetOf(picked)) ?? 0));
     });
   }
   /** The one day Tab lands on in the grid: the active day if it is in this month, else today, else the 1st. */
@@ -166,7 +166,7 @@ export class CalendarWidget {
   });
 
   protected labelFor(day: CalendarDay): string {
-    const details = this.webos.calendar.describe(day.date);
+    const details = this.webos.get((core) => core.calendar.describe(day.date));
     if (!details) return day.date;
     const names = this.namesOf(day);
     const action = this.selected.shown() ? this.t().showInToday : this.t().copy(day.date);
@@ -213,8 +213,8 @@ export class CalendarWidget {
     event.preventDefault();
     // Step from the active day, not the focused button: focus follows a render later, so fast keys would repeat a step.
     const from = this.active() ?? date;
-    const next = days !== undefined ? this.webos.calendar.addDays(from, days) : this.webos.calendar.addMonths(from, months);
-    this.offset.set(this.webos.calendar.offsetOf(next));
+    const next = this.webos.get((core) => (days !== undefined ? core.calendar.addDays(from, days) : core.calendar.addMonths(from, months))) ?? from;
+    this.offset.set(this.webos.get((core) => core.calendar.offsetOf(next)) ?? 0);
     this.active.set(next);
     afterNextRender(() => this.host.querySelector<HTMLElement>(`[data-date="${next}"]`)?.focus(), { injector: this.injector });
   }

@@ -16,6 +16,9 @@ import type {
 } from './edges';
 import { MINUTE_MS } from './format';
 
+/** The schema version this build writes; only the state tests should need it. */
+export { SCHEMA_VERSION } from './state/state';
+
 /** A Clock whose time only moves when the test says so. */
 export interface TestClock extends Clock {
   /** Moves time forward, calling minute listeners at each minute boundary crossed. */

@@ -18,7 +18,7 @@ const R = 44;
   host: { class: 'material', '[class.stacked]': "size() !== 'S'" },
   template: `
     <h2 class="title-bar">{{ webos.widgetName('moon') }}</h2>
-    @if (webos.moon(); as moon) {
+    @if (moon(); as moon) {
       <div class="body">
         <svg class="disc" viewBox="0 0 100 100" aria-hidden="true">
           <circle class="dark" [attr.cx]="c" [attr.cy]="c" [attr.r]="r" />
@@ -45,6 +45,7 @@ const R = 44;
 })
 export class MoonWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly moon = this.webos.read((core) => core.moon.view());
   readonly size = input.required<WidgetSize>();
   protected readonly t = localized({
     en: { lit: (percent: number) => `${percent}% lit`, full: 'Full', new: 'New' },
@@ -60,7 +61,7 @@ export class MoonWidget {
    * north, the right side is lit while waxing.
    */
   protected readonly litPath = computed(() => {
-    const moon = this.webos.moon();
+    const moon = this.moon();
     if (!moon) return '';
     const age = moon.age;
     const waxing = age < 0.5;

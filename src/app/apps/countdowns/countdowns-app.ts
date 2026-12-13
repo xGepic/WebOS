@@ -12,9 +12,9 @@ import { WebOSCore } from '../../webos-core';
   selector: 'webos-countdowns-app',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (webos.shownCountdowns()?.length) {
+    @if (shownCountdowns()?.length) {
       <ul class="list" [attr.aria-label]="t().countdowns">
-        @for (countdown of webos.shownCountdowns(); track countdown.id) {
+        @for (countdown of shownCountdowns(); track countdown.id) {
           <li [class.editing]="editing() === countdown.id">
             <span class="what">
               <span class="title">{{ countdown.title }}</span>
@@ -139,6 +139,7 @@ import { WebOSCore } from '../../webos-core';
 })
 export class CountdownsApp {
   protected readonly webos = inject(WebOSCore);
+  protected readonly shownCountdowns = this.webos.read((core) => core.countdowns.shown());
   protected readonly t = localized({
     en: {
       countdowns: 'Countdowns',

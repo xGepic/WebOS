@@ -84,7 +84,7 @@ const PASTE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'C
               </span>
             </button>
             <div class="actions">
-              @if (webos.developerTools() && clip.kind; as kind) {
+              @if (developerTools() && clip.kind; as kind) {
                 <button type="button" class="button" (click)="openIn(clip, kind)">
                   Open in {{ openInName[kind] }}
                 </button>
@@ -273,6 +273,7 @@ const PASTE_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘V' : 'C
 })
 export class ClipboardApp {
   protected readonly webos = inject(WebOSCore);
+  protected readonly developerTools = this.webos.read((core) => core.developerTools.shown());
   protected readonly t = localized({
     en: {
       clips: 'Clips',
@@ -347,7 +348,7 @@ export class ClipboardApp {
 
   protected readonly shortcut = PASTE_SHORTCUT;
   protected readonly openInName = OPEN_IN;
-  protected readonly clips = computed(() => this.webos.clips() ?? []);
+  protected readonly clips = computed(() => this.webos.get((core) => core.clips.list()) ?? []);
   protected readonly unpinnedCount = computed(
     () => this.clips().filter((clip) => !clip.pinned).length,
   );

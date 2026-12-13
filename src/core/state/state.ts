@@ -79,7 +79,7 @@ export interface StateDocument {
   language: string;
 }
 
-const SCHEMA_VERSION = 32;
+export const SCHEMA_VERSION = 32;
 
 type Migration = (document: Record<string, unknown>) => Record<string, unknown>;
 

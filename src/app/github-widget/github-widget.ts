@@ -14,13 +14,13 @@ import { WindowState } from '../window/window-state';
   template: `
     <h2 class="title-bar">
       {{ webos.widgetName('github') }}
-      @if (webos.github(); as github) {
+      @if (github(); as github) {
         @if (github.status === 'ready') {
           <span class="login">{{ github.login }}</span>
         }
       }
     </h2>
-    @if (webos.github(); as github) {
+    @if (github(); as github) {
       @if (github.status === 'ready') {
         <dl class="months">
           <div class="month">
@@ -58,5 +58,6 @@ import { WindowState } from '../window/window-state';
 })
 export class GitHubWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly github = this.webos.read((core) => core.github.view());
   protected readonly window = inject(WindowState);
 }

@@ -123,10 +123,7 @@ export function createDesktop(store: Store): DesktopApi {
     dockedApps: () => apps.filter((app) => app.docked && offered(app) && (app.id !== 'clipboard' || store.state().clipboardShown)),
     clipboardApp: {
       shown: () => store.state().clipboardShown,
-      async setShown(shown) {
-        if (store.state().clipboardShown === shown) return;
-        await store.commit({ ...store.state(), clipboardShown: shown });
-      },
+      setShown: (shown) => store.set('clipboardShown', shown),
     },
     developerTools: {
       shown: developerToolsShown,
@@ -161,31 +158,19 @@ export function createDesktop(store: Store): DesktopApi {
     wallpaper: {
       choices: wallpapers,
       current: () => wallpaperOf(store.state().wallpaper),
-      async choose(wallpaper) {
-        if (wallpaperOf(store.state().wallpaper) === wallpaper) return;
-        await store.commit({ ...store.state(), wallpaper });
-      },
+      choose: (wallpaper) => store.set('wallpaper', wallpaper),
       showsWeather: () => store.state().wallpaperWeather,
-      async setShowsWeather(shown) {
-        if (store.state().wallpaperWeather === shown) return;
-        await store.commit({ ...store.state(), wallpaperWeather: shown });
-      },
+      setShowsWeather: (shown) => store.set('wallpaperWeather', shown),
     },
     language: {
       choices: languages,
       current: () => languageOf(store.state().language),
-      async choose(language) {
-        if (languageOf(store.state().language) === language) return;
-        await store.commit({ ...store.state(), language });
-      },
+      choose: (language) => store.set('language', language),
     },
     ambient: {
       choices: ambientChoices,
       after: () => ambientAfterOf(store.state().ambientAfter),
-      async setAfter(minutes) {
-        if (ambientAfterOf(store.state().ambientAfter) === minutes) return;
-        await store.commit({ ...store.state(), ambientAfter: minutes });
-      },
+      setAfter: (minutes) => store.set('ambientAfter', minutes),
     },
   };
 }

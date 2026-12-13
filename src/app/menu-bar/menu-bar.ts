@@ -47,7 +47,7 @@ import { WindowState } from '../window/window-state';
       <span class="app-name">{{ webos.appName(app) }}</span>
     }
     <span class="spacer"></span>
-    @if (webos.nextEvent(); as event) {
+    @if (nextEvent(); as event) {
       <span class="next-event" [title]="eventDetails(event)">
         <span class="event-color" [style.background]="event.color" aria-hidden="true"></span>
         <span class="event-title">{{ event.title }}</span>
@@ -55,7 +55,7 @@ import { WindowState } from '../window/window-state';
       </span>
     }
     <button type="button" class="time" [title]="t().ambient" (click)="ambient.start()">
-      <time>{{ webos.time() }}</time>
+      <time>{{ time() }}</time>
     </button>
   `,
   styles: `
@@ -172,10 +172,13 @@ import { WindowState } from '../window/window-state';
 })
 export class MenuBar {
   protected readonly webos = inject(WebOSCore);
+  protected readonly hiddenWidgets = this.webos.read((core) => core.desktop.hidden());
+  protected readonly time = this.webos.read((core) => core.clock.time());
+  protected readonly nextEvent = this.webos.read((core) => core.calendar.nextEvent());
   protected readonly window = inject(WindowState);
   protected readonly editor = inject(DesktopEditor);
   protected readonly ambient = inject(AmbientMode);
-  protected readonly hidden = computed(() => this.webos.hiddenWidgets() ?? []);
+  protected readonly hidden = computed(() => this.hiddenWidgets() ?? []);
   protected readonly t = localized({
     en: {
       editing: 'Editing Desktop',

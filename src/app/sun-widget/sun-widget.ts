@@ -17,7 +17,7 @@ const ARC = { left: 12, right: 188, horizon: 66, height: 54 };
   host: { class: 'material' },
   template: `
     <h2 class="title-bar">{{ webos.widgetName('sun') }}</h2>
-    @if (webos.sun(); as sun) {
+    @if (sun(); as sun) {
       @if (sun.status === 'no-city') {
         <div class="widget-empty">
           <p>{{ t().noCity }}</p>
@@ -55,6 +55,7 @@ const ARC = { left: 12, right: 188, horizon: 66, height: 54 };
 })
 export class SunWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly sun = this.webos.read((core) => core.sun.view());
   protected readonly window = inject(WindowState);
   protected readonly arc = ARC;
   protected readonly t = localized({
@@ -84,7 +85,7 @@ export class SunWidget {
 
   /** Where the sun is on its arc, while it is up. */
   protected readonly position = computed(() => {
-    const sun = this.webos.sun();
+    const sun = this.sun();
     if (sun?.status !== 'ready' || sun.kind !== 'day' || sun.progress < 0 || sun.progress > 1) return undefined;
     return { progress: sun.progress, ...this.pointAt(sun.progress) };
   });

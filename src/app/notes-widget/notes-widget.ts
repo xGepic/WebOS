@@ -17,7 +17,7 @@ import { WindowState } from '../window/window-state';
   host: { class: 'material' },
   template: `
     <h2 class="title-bar">{{ webos.widgetName('notes') }}</h2>
-    @if (webos.widgetNote(); as note) {
+    @if (widgetNote(); as note) {
       <!-- A click anywhere opens the Note; the Note stays scrollable above the control. -->
       <button type="button" class="widget-open" [attr.aria-label]="t().open(note.title)" (click)="open(note.id)"></button>
       <webos-markdown-preview class="note widget-open-above" [markdown]="note.body" (click)="openUnlessLink(note.id, $event)" />
@@ -52,6 +52,7 @@ import { WindowState } from '../window/window-state';
 })
 export class NotesWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly widgetNote = this.webos.read((core) => core.notes.forWidget());
   private readonly window = inject(WindowState);
   protected readonly t = localized({
     en: { open: (title: string) => `Open ${title} in Notes`, empty: 'Write a Note, and it shows here.', new: 'New Note' },

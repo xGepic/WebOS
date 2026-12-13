@@ -65,6 +65,7 @@ const WORDING = {
 })
 export class Base64Tab {
   private readonly webos = inject(WebOSCore);
+  protected readonly devUtilities = this.webos.read((core) => core.devUtilities);
   /** Base64 another App opened this tab with, such as a Clip, to decode. */
   protected readonly handedOver = inject(DevUtilitiesHandoff).take('base64');
   protected readonly text = signal(this.handedOver ?? '');
@@ -74,7 +75,7 @@ export class Base64Tab {
 
   /** Nothing until something is typed. Encoding can't fail; decoding can. */
   protected readonly result = computed(() => {
-    const tools = this.webos.devUtilities();
+    const tools = this.devUtilities();
     const text = this.text();
     if (!tools || !text) return undefined;
     return this.direction() === 'encode'

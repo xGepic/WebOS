@@ -187,13 +187,14 @@ import { WebOSCore } from '../../webos-core';
 })
 export class DiffTab {
   private readonly webos = inject(WebOSCore);
+  protected readonly devUtilities = this.webos.read((core) => core.devUtilities);
   protected readonly before = signal('');
   protected readonly after = signal('');
   protected readonly ignoreWhitespace = signal(false);
 
   /** Nothing until both texts have something in them. */
   protected readonly result = computed(() => {
-    const tools = this.webos.devUtilities();
+    const tools = this.devUtilities();
     const before = this.before();
     const after = this.after();
     if (!tools || !before || !after) return undefined;

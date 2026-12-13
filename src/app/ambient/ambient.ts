@@ -15,15 +15,15 @@ import { AmbientMode } from './ambient-mode';
   host: { 'aria-hidden': 'true', '[class.on]': 'ambient.on()' },
   template: `
     <div class="face">
-      <time class="time">{{ webos.time() }}</time>
-      <p class="date">{{ webos.date() }}</p>
+      <time class="time">{{ time() }}</time>
+      <p class="date">{{ date() }}</p>
       <p class="extras">
-        @if (webos.weather(); as weather) {
+        @if (weather(); as weather) {
           @if (weather.status === 'ready') {
             <span>{{ weather.temperature }}° {{ weather.label }}</span>
           }
         }
-        @if (webos.nextEvent(); as event) {
+        @if (nextEvent(); as event) {
           <span class="event">
             <span class="dot" [style.background]="event.color"></span>
             {{ event.title }} {{ event.when }}
@@ -110,5 +110,9 @@ import { AmbientMode } from './ambient-mode';
 })
 export class Ambient {
   protected readonly webos = inject(WebOSCore);
+  protected readonly time = this.webos.read((core) => core.clock.time());
+  protected readonly date = this.webos.read((core) => core.clock.date());
+  protected readonly weather = this.webos.read((core) => core.weather.view());
+  protected readonly nextEvent = this.webos.read((core) => core.calendar.nextEvent());
   protected readonly ambient = inject(AmbientMode);
 }

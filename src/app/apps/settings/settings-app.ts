@@ -38,7 +38,7 @@ import { WeatherSettings } from './weather-settings';
     <webos-apple-calendar-settings />
     <webos-clipboard-settings />
     <webos-developer-tools-settings />
-    @if (webos.developerTools()) {
+    @if (developerTools()) {
       <webos-github-settings />
     }
     <webos-system-settings />
@@ -55,4 +55,5 @@ import { WeatherSettings } from './weather-settings';
 })
 export class SettingsApp {
   protected readonly webos = inject(WebOSCore);
+  protected readonly developerTools = this.webos.read((core) => core.developerTools.shown());
 }

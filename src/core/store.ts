@@ -11,6 +11,8 @@ export interface Store {
   state(): StateDocument;
   /** Takes `next` as the state, tells subscribers, and writes it to storage right away. */
   commit(next: StateDocument): Promise<void>;
+  /** Sets one field of the state and commits it; does nothing when it already holds `value`. */
+  set<K extends keyof StateDocument>(field: K, value: StateDocument[K]): Promise<void>;
   /**
    * Saves `next`, a backup being imported, and only then takes it as the
    * state: if saving fails, nothing in this tab has changed either.

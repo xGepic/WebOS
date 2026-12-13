@@ -11,9 +11,9 @@ import { WebOSCore } from '../../webos-core';
     <section aria-labelledby="settings-ambient">
       <h3 id="settings-ambient" class="section-heading">{{ t().heading }}</h3>
       <div class="segmented" role="group" [attr.aria-label]="t().after">
-        <button type="button" class="button" [attr.aria-pressed]="webos.ambientAfter() === null" (click)="choose(null)">{{ t().off }}</button>
-        @for (minutes of webos.ambientChoices(); track minutes) {
-          <button type="button" class="button" [attr.aria-pressed]="webos.ambientAfter() === minutes" (click)="choose(minutes)">
+        <button type="button" class="button" [attr.aria-pressed]="ambientAfter() === null" (click)="choose(null)">{{ t().off }}</button>
+        @for (minutes of ambientChoices(); track minutes) {
+          <button type="button" class="button" [attr.aria-pressed]="ambientAfter() === minutes" (click)="choose(minutes)">
             {{ minutes }} min
           </button>
         }
@@ -35,6 +35,8 @@ import { WebOSCore } from '../../webos-core';
 })
 export class AmbientSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly ambientAfter = this.webos.read((core) => core.ambient.after());
+  protected readonly ambientChoices = this.webos.read((core) => core.ambient.choices);
   protected readonly t = localized({
     en: {
       heading: 'Ambient mode',

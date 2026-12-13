@@ -11,14 +11,14 @@ import { WebOSCore } from '../../webos-core';
   template: `
     <section aria-labelledby="settings-github">
       <h3 id="settings-github" class="section-heading">GitHub</h3>
-      @if (webos.hasGitHubToken()) {
+      @if (hasGitHubToken()) {
         <div class="current">
           <span>A token is set.</span>
           <button type="button" class="button" (click)="save('')">Remove</button>
         </div>
       }
       <form (submit)="save(token.value, $event); token.value = ''">
-        <label for="settings-github-token">{{ webos.hasGitHubToken() ? 'Replace the token' : 'Personal access token' }}</label>
+        <label for="settings-github-token">{{ hasGitHubToken() ? 'Replace the token' : 'Personal access token' }}</label>
         <div class="row">
           <input
             #token
@@ -77,6 +77,7 @@ import { WebOSCore } from '../../webos-core';
 })
 export class GitHubSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly hasGitHubToken = this.webos.read((core) => core.github.hasToken());
 
   protected save(token: string, event?: Event): void {
     event?.preventDefault();

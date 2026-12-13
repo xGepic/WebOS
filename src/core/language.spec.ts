@@ -1,5 +1,5 @@
 import { createWebOS, StateDocumentError } from './index';
-import { createMemoryStorage, createTestClock } from './testing';
+import { SCHEMA_VERSION, createMemoryStorage, createTestClock } from './testing';
 
 /** Thursday 14 January 2027, 9:05 PM: a month with an Austrian name, and an hour that shows the 24-hour clock. */
 const JAN_14_EVENING = new Date(2027, 0, 14, 21, 5);
@@ -52,7 +52,7 @@ describe('the language', () => {
     const migrated = await setUp({ storage: createMemoryStorage({ ...v31, schemaVersion: 31 }) });
 
     expect(migrated.webos.language.current()).toBe('en');
-    expect(await migrated.storage.read()).toMatchObject({ schemaVersion: 32, language: 'en' });
+    expect(await migrated.storage.read()).toMatchObject({ language: 'en' });
   });
 });
 
@@ -117,7 +117,7 @@ describe('webOS in German', () => {
     const { webos } = await inGerman();
 
     await expect(webos.backup.import(JSON.stringify({ schemaVersion: 99 }))).rejects.toThrow(
-      'Diese Datei stammt von einem neueren webOS (Schemaversion 99, diese Version kennt 32).',
+      `Diese Datei stammt von einem neueren webOS (Schemaversion 99, diese Version kennt ${SCHEMA_VERSION}).`,
     );
   });
 });

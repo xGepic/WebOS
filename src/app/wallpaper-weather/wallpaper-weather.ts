@@ -18,7 +18,7 @@ import { WebOSCore } from '../webos-core';
   host: {
     'aria-hidden': 'true',
     '[attr.data-weather]': 'drawn()',
-    '[class.on]': 'webos.wallpaperWeather()',
+    '[class.on]': 'wallpaperWeather()',
     '(document:visibilitychange)': 'refreshWhenShown()',
   },
   template: `
@@ -31,10 +31,11 @@ import { WebOSCore } from '../webos-core';
 })
 export class WallpaperWeather {
   protected readonly webos = inject(WebOSCore);
+  protected readonly wallpaperWeather = this.webos.read((core) => core.weather.onWallpaper());
 
   /** The weather now, or the last weather while it fades out. */
   protected readonly drawn = linkedSignal<Weather | null | undefined, Weather | null>({
-    source: () => this.webos.wallpaperWeather(),
+    source: () => this.wallpaperWeather(),
     computation: (now, previous) => now ?? previous?.value ?? null,
   });
 

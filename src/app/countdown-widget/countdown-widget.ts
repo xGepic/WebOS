@@ -16,7 +16,7 @@ import { WindowState } from '../window/window-state';
   host: { class: 'material' },
   template: `
     <h2 class="title-bar">{{ webos.widgetName('countdown') }}</h2>
-    @if (webos.shownCountdowns(); as countdowns) {
+    @if (shownCountdowns(); as countdowns) {
       @if (countdowns.length) {
         <!-- A click anywhere opens the Countdowns App; the list stays scrollable above the control. -->
         <button type="button" class="widget-open" [attr.aria-label]="t().edit" (click)="window.open('countdowns')"></button>
@@ -51,6 +51,7 @@ import { WindowState } from '../window/window-state';
 })
 export class CountdownWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly shownCountdowns = this.webos.read((core) => core.countdowns.shown());
   protected readonly window = inject(WindowState);
   protected readonly t = localized({
     en: {

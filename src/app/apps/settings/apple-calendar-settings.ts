@@ -16,7 +16,7 @@ type Refusal = 'refused' | 'unreachable' | 'denied';
   template: `
     <section aria-labelledby="settings-apple-calendar">
       <h3 id="settings-apple-calendar" class="section-heading">{{ t().heading }}</h3>
-      @if (webos.appleCalendar(); as status) {
+      @if (appleCalendar(); as status) {
         @if (status.connected) {
           <div class="current">
             <span>{{ status.appleId }}</span>
@@ -199,6 +199,7 @@ type Refusal = 'refused' | 'unreachable' | 'denied';
 })
 export class AppleCalendarSettings {
   protected readonly webos = inject(WebOSCore);
+  protected readonly appleCalendar = this.webos.read((core) => core.appleCalendar.status());
   protected readonly t = localized({
     en: {
       heading: 'Apple Calendar',

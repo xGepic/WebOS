@@ -40,6 +40,7 @@ import { Output } from './output';
 })
 export class JsonTab {
   private readonly webos = inject(WebOSCore);
+  protected readonly devUtilities = this.webos.read((core) => core.devUtilities);
   /** Text another App opened this tab with, such as a Clip; empty otherwise. */
   protected readonly handedOver = inject(DevUtilitiesHandoff).take('json') ?? '';
   protected readonly text = signal(this.handedOver);
@@ -47,7 +48,7 @@ export class JsonTab {
 
   /** Nothing until something is typed. */
   protected readonly result = computed(() => {
-    const tools = this.webos.devUtilities();
+    const tools = this.devUtilities();
     const text = this.text();
     if (!tools || !text.trim()) return undefined;
     return this.layout() === 'pretty' ? tools.formatJson(text) : tools.minifyJson(text);

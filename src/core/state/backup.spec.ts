@@ -1,5 +1,5 @@
 import { StateDocumentError, createWebOS, type WebOS } from '../index';
-import { createMemoryStorage, createTestClock } from '../testing';
+import { SCHEMA_VERSION, createMemoryStorage, createTestClock } from '../testing';
 
 const NOV_12 = new Date(2026, 10, 12, 9, 0);
 
@@ -152,9 +152,9 @@ describe('Backup', () => {
     const before = everything(webos);
     const stored = await storage.read();
 
-    const result = webos.backup.import(backupWith({ schemaVersion: 33 }));
+    const result = webos.backup.import(backupWith({ schemaVersion: SCHEMA_VERSION + 1 }));
 
-    await expect(result).rejects.toThrow('This file comes from a newer webOS (schema version 33, this build knows 32).');
+    await expect(result).rejects.toThrow(`This file comes from a newer webOS (schema version ${SCHEMA_VERSION + 1}, this build knows ${SCHEMA_VERSION}).`);
     expect(everything(webos)).toEqual(before);
     expect(await storage.read()).toEqual(stored);
   });

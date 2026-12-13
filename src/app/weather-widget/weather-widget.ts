@@ -21,7 +21,7 @@ import { WeatherIcon } from './weather-icon';
   imports: [WeatherIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (webos.weather(); as weather) {
+    @if (weather(); as weather) {
       @if (weather.status === 'ready') {
         <!-- One button for the whole Widget, named for screen readers by what it shows and does. -->
         <button type="button" class="face" [attr.aria-label]="faceLabel()" (click)="showForecast.set(!showForecast())">
@@ -77,6 +77,7 @@ import { WeatherIcon } from './weather-icon';
 })
 export class WeatherWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly weather = this.webos.read((core) => core.weather.view());
   protected readonly window = inject(WindowState);
   protected readonly t = localized({
     en: {
@@ -116,7 +117,7 @@ export class WeatherWidget {
   protected readonly showForecast = signal(false);
 
   private readonly days = computed(() => {
-    const weather = this.webos.weather();
+    const weather = this.weather();
     return weather?.status === 'ready' ? weather.days : [];
   });
   /** The week's lowest low and highest high, which the bars span. */
@@ -129,7 +130,7 @@ export class WeatherWidget {
 
   /** What the face says to a screen reader: everything it shows, then what clicking does. */
   protected readonly faceLabel = computed(() => {
-    const weather = this.webos.weather();
+    const weather = this.weather();
     if (weather?.status !== 'ready') return null;
     const t = this.t();
     if (!this.showForecast()) {

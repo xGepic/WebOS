@@ -15,7 +15,7 @@ import { WebOSCore } from '../webos-core';
   host: { class: 'material' },
   template: `
     <h2 class="title-bar">{{ webos.widgetName('new-tabs') }}</h2>
-    @if (webos.newTabs(); as tabs) {
+    @if (newTabs(); as tabs) {
       <div class="body">
         <p class="count" aria-hidden="true">
           <span class="number">{{ tabs.today }}</span>
@@ -47,6 +47,7 @@ import { WebOSCore } from '../webos-core';
 })
 export class NewTabsWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly newTabs = this.webos.read((core) => core.newTabs.view());
 
   /** The day whose bar the pointer is on, kept as its date so its count stays live. */
   protected readonly pointedDate = signal<string | undefined>(undefined);

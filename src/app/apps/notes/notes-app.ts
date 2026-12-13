@@ -238,6 +238,7 @@ interface PendingEdit {
 })
 export class NotesApp {
   private readonly webos = inject(WebOSCore);
+  protected readonly selectedNote = this.webos.read((core) => core.notes.selected());
   protected readonly t = localized({
     en: {
       notes: 'Notes',
@@ -277,8 +278,8 @@ export class NotesApp {
   private readonly injector = inject(Injector);
   private readonly editor = viewChild<ElementRef<HTMLTextAreaElement>>('editor');
 
-  protected readonly notes = computed(() => this.webos.notes() ?? []);
-  protected readonly selected = this.webos.selectedNote;
+  protected readonly notes = computed(() => this.webos.get((core) => core.notes.list()) ?? []);
+  protected readonly selected = this.selectedNote;
   /** Changes only when another Note is selected, not when the selected one is saved. */
   private readonly selectedId = computed(() => this.selected()?.id);
   /** Changes only when the selected Note's saved text does. */

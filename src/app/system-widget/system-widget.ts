@@ -18,7 +18,7 @@ const SAMPLE_EVERY_MS = 2000;
   host: { class: 'material', '(document:visibilitychange)': 'sampleWhileShown()' },
   template: `
     <h2 class="title-bar">{{ webos.widgetName('system') }}</h2>
-    @if (webos.system(); as system) {
+    @if (system(); as system) {
       <div class="body">
         @if (system.shown.cpu || system.shown.memory) {
           @if (system.usage; as usage) {
@@ -79,6 +79,7 @@ const SAMPLE_EVERY_MS = 2000;
 })
 export class SystemWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly system = this.webos.read((core) => core.system.view());
   protected readonly t = localized({
     en: {
       cores: (cores: number) => `${cores} cores`,
@@ -107,7 +108,7 @@ export class SystemWidget {
 
   /** The last readings as a line, newest on the right, filled from the right while there are few. */
   protected readonly sparkline = computed(() => {
-    const usage = this.webos.system()?.usage;
+    const usage = this.system()?.usage;
     if (usage?.status !== 'ready') return '';
     const offset = CPU_HISTORY - usage.cpuHistory.length;
     return usage.cpuHistory.map((busy, i) => `${offset + i},${(22 - busy * 20).toFixed(1)}`).join(' ');
@@ -115,7 +116,7 @@ export class SystemWidget {
 
   /** The rows under the meters that are shown and known. */
   protected readonly details = computed(() => {
-    const system = this.webos.system();
+    const system = this.system();
     if (!system) return undefined;
     const processor = system.shown.processor ? system.processor : undefined;
     const network = system.shown.network ? system.network : undefined;
@@ -124,7 +125,7 @@ export class SystemWidget {
 
   /** Whether the user hid every part. */
   protected readonly nothingShown = computed(() => {
-    const shown = this.webos.system()?.shown;
+    const shown = this.system()?.shown;
     return !!shown && Object.values(shown).every((on) => !on);
   });
 

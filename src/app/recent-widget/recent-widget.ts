@@ -15,7 +15,7 @@ import { WebOSCore } from '../webos-core';
   host: { class: 'material', '(document:visibilitychange)': 'refreshWhenShown()' },
   template: `
     <h2 class="title-bar">{{ webos.widgetName('recent') }}</h2>
-    @if (webos.recentPages(); as pages) {
+    @if (recentPages(); as pages) {
       @if (pages.length) {
         <ul>
           @for (page of pages; track page.url) {
@@ -39,6 +39,7 @@ import { WebOSCore } from '../webos-core';
 })
 export class RecentWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly recentPages = this.webos.read((core) => core.recent.pages());
   protected readonly t = localized({
     en: { empty: 'The pages you visit will show up here.' },
     de: { empty: 'Hier erscheinen die Seiten, die du besuchst.' },

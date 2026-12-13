@@ -100,6 +100,8 @@ import { WebOSCore } from '../webos-core';
 })
 export class TodosWidget {
   protected readonly webos = inject(WebOSCore);
+  protected readonly openTodos = this.webos.read((core) => core.todos.open());
+  protected readonly completedTodos = this.webos.read((core) => core.todos.completed());
   protected readonly t = localized({
     en: {
       add: 'Add a Todo',
@@ -132,8 +134,8 @@ export class TodosWidget {
   private readonly editField = viewChild<ElementRef<HTMLInputElement>>('editField');
   private readonly todoTexts = viewChildren<ElementRef<HTMLElement>>('todoText');
 
-  protected readonly open = computed(() => this.webos.openTodos() ?? []);
-  protected readonly completed = computed(() => this.webos.completedTodos() ?? []);
+  protected readonly open = computed(() => this.openTodos() ?? []);
+  protected readonly completed = computed(() => this.completedTodos() ?? []);
   /** The id of the Todo whose text is being edited, if any. */
   protected readonly editingId = signal<string | undefined>(undefined);
   protected readonly showCompleted = signal(false);

@@ -71,6 +71,7 @@ import { WebOSCore } from './webos-core';
 })
 export class App {
   protected readonly webos = inject(WebOSCore);
+  protected readonly wallpaper = this.webos.read((core) => core.wallpaper.current());
   protected readonly ambient = inject(AmbientMode);
 
   constructor() {
@@ -81,7 +82,7 @@ export class App {
     // Paints the chosen Wallpaper, and keeps a copy where public/wallpaper.js finds it before
     // webOS starts, so the next new tab opens on it rather than flashing the default first.
     effect(() => {
-      const wallpaper = this.webos.wallpaper();
+      const wallpaper = this.wallpaper();
       if (!wallpaper) return;
       document.documentElement.dataset['wallpaper'] = wallpaper;
       try {

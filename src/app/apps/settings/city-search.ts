@@ -82,7 +82,7 @@ export class CitySearch {
     if (!typed) return;
     this.searching.set(true);
     try {
-      const cities = await this.webos.searchCities(typed);
+      const cities = (await this.webos.get((core) => core.weather.searchCities(typed))) ?? [];
       this.matches.set(cities);
       if (!cities.length) this.message.set(this.t().none(typed));
     } catch {

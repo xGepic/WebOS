@@ -64,13 +64,14 @@ import { CopyButton } from './copy-button';
 })
 export class TimestampTab {
   private readonly webos = inject(WebOSCore);
+  protected readonly devUtilities = this.webos.read((core) => core.devUtilities);
   /** Text another App opened this tab with, such as a Clip; empty otherwise. */
   protected readonly handedOver = inject(DevUtilitiesHandoff).take('timestamp')?.trim() ?? '';
   protected readonly text = signal(this.handedOver);
 
   /** Nothing until something is typed. */
   protected readonly result = computed(() => {
-    const tools = this.webos.devUtilities();
+    const tools = this.devUtilities();
     const text = this.text();
     if (!tools || !text.trim()) return undefined;
     return tools.convertTime(text);
@@ -78,7 +79,7 @@ export class TimestampTab {
 
   /** Fills in the current time, in seconds. */
   protected useNow(input: HTMLInputElement): void {
-    const now = this.webos.devUtilities()?.now();
+    const now = this.devUtilities()?.now();
     if (!now?.ok) return;
     input.value = now.seconds;
     this.text.set(now.seconds);

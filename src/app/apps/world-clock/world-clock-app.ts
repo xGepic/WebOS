@@ -110,6 +110,7 @@ import { CitySearch } from '../settings/city-search';
 })
 export class WorldClockApp {
   protected readonly webos = inject(WebOSCore);
+  protected readonly worldClock = this.webos.read((core) => core.worldClock.view());
   protected readonly t = localized({
     en: {
       cities: 'World Clock cities',
@@ -138,7 +139,7 @@ export class WorldClockApp {
   });
   protected readonly max = MAX_WORLD_CLOCKS;
   /** The cities in order, each with its time now. */
-  protected readonly cities = computed(() => this.webos.worldClock() ?? []);
+  protected readonly cities = computed(() => this.worldClock() ?? []);
   protected readonly full = computed(() => this.cities().length >= MAX_WORLD_CLOCKS);
   protected readonly message = signal<string | undefined>(undefined);
   protected readonly hasTimeZone = (city: WeatherCity) => !!city.timeZone;

@@ -1,5 +1,5 @@
 import { createWebOS } from '../index';
-import { createMemoryStorage, createTestClock } from '../testing';
+import { SCHEMA_VERSION, createMemoryStorage, createTestClock } from '../testing';
 
 const DAY = 86_400_000;
 const NOV_12 = new Date(2026, 10, 12, 9, 0);
@@ -19,7 +19,7 @@ describe('About webOS', () => {
   it('names the schema version, and says there has been no backup yet', async () => {
     const { webos } = await setUp();
 
-    expect(webos.about.view()).toMatchObject({ schemaVersion: 32, lastBackup: 'Never', backupDue: true });
+    expect(webos.about.view()).toMatchObject({ schemaVersion: SCHEMA_VERSION, lastBackup: 'Never', backupDue: true });
   });
 
   it('counts an export as the last backup, and the days since it', async () => {
@@ -81,6 +81,6 @@ describe('About webOS', () => {
     const { webos } = await setUp(storage);
 
     expect(webos.about.view().lastBackup).toBe('Never');
-    expect(await storage.read()).toMatchObject({ schemaVersion: 32, lastBackupAt: null });
+    expect(await storage.read()).toMatchObject({ schemaVersion: SCHEMA_VERSION, lastBackupAt: null });
   });
 });
