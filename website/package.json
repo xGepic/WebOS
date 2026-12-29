@@ -1,0 +1,7 @@
+{
+  "name": "webos-website",
+  "private": true,
+  "scripts": {
+    "start": "node serve.mjs"
+  }
+}

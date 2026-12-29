@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>webOS: ein neuer Tab, der ein Desktop ist</title>
+<meta name="description" content="webOS ist eine persönliche Browser-Erweiterung: Sie ersetzt den neuen Tab durch einen Desktop mit Widgets, Dock und Apps. webOS is a personal browser extension: it replaces the new tab with a desktop of widgets, a dock and apps.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<link rel="modulepreload" href="vendor/three.core.min.js">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="scene.js">
+<script>try{document.documentElement.lang=localStorage.lang||(navigator.language.startsWith("de")?"de":"en")}catch(e){}</script>
+<script src="boot.js"></script>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top"><img src="favicon.svg" alt="" width="26" height="26">webOS</a>
+  <nav>
+    <a href="#top"><span lang="de">Ein neuer Tab</span><span lang="en">A new tab</span></a>
+    <a href="#mehr"><span lang="de">Mehr</span><span lang="en">More</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Sprache / Language">
+    <button type="button" data-lang="de">DE</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+  <a class="btn quiet" data-link="demo" href="https://stefansimanek.at/demos/webos">Demo</a>
+</header>
+
+<main id="top">
+<section class="pin" data-pin>
+  <div class="stage">
+    <div class="copy">
+      <h1><span lang="de">Ein neuer Tab wird zum Desktop.</span><span lang="en">A new tab becomes a desktop.</span></h1>
+      <p class="lede">
+        <span lang="de">webOS ersetzt den neuen Tab im Browser durch einen Desktop: mit Widgets, einem Dock und Apps für das, was ich jeden Tag brauche. <i class="live">Scroll weiter und sieh zu.</i></span>
+        <span lang="en">webOS replaces the browser’s new tab with a desktop: widgets, a dock and apps for what I need every day. <i class="live">Scroll on and watch.</i></span>
+      </p>
+      <ol class="steps" data-steps>
+        <li>
+          <b class="n">1</b>
+          <div>
+            <h2><span lang="de">Neuer Tab</span><span lang="en">New tab</span></h2>
+            <p><span lang="de">Hintergrund, Menüleiste und Uhr sind sofort da. Dazu kommen die Suche, die meistbesuchten Seiten und das Dock.</span><span lang="en">Wallpaper, menu bar and clock are there at once. The search, the top sites and the dock join them.</span></p>
+          </div>
+        </li>
+        <li>
+          <b class="n">2</b>
+          <div>
+            <h2>Widgets</h2>
+            <p><span lang="de">Acht Widgets landen auf dem Desktop: Weltuhr, Wetter, Kalender, To-dos und mehr. Jedes zeigt seine Information, ohne dass ich es öffne.</span><span lang="en">Eight widgets land on the desktop: world clock, weather, calendar, to-dos and more. Each shows its information without being opened.</span></p>
+          </div>
+        </li>
+        <li>
+          <b class="n">3</b>
+          <div>
+            <h2><span lang="de">Bearbeiten</span><span lang="en">Edit Mode</span></h2>
+            <p><span lang="de">Im Bearbeiten-Modus rasten die Widgets auf einem Raster ein. Hier tauschen Wetter und Neue Tabs den Platz.</span><span lang="en">In Edit Mode the widgets snap to a grid. Here Weather and New Tabs change places.</span></p>
+          </div>
+        </li>
+        <li>
+          <b class="n">4</b>
+          <div>
+            <h2>Apps</h2>
+            <p><span lang="de">Das Dock öffnet die Apps. Notizen erscheint in einem Fenster über dem Desktop, und es gibt immer nur eines.</span><span lang="en">The dock opens the apps. Notes appears in a window over the desktop, and there is only ever one.</span></p>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <figure class="show">
+      <div class="app" data-app>
+        <!-- Four pictures of the Desktop, drawn by script (desk.js) in the app's look: flat here, in 3D over them. -->
+        <div class="cap">
+          <b class="n">1</b>
+          <div>
+            <h2><span lang="de">Neuer Tab</span><span lang="en">New tab</span></h2>
+            <p><span lang="de">Hintergrund, Menüleiste und Uhr sind sofort da. Dazu kommen die Suche, die meistbesuchten Seiten und das Dock.</span><span lang="en">Wallpaper, menu bar and clock are there at once. The search, the top sites and the dock join them.</span></p>
+          </div>
+        </div>
+        <div class="view on" data-view="tab"><span class="desk" data-desk><canvas class="flat" data-flat="tab" width="1920" height="1200"></canvas></span></div>
+
+        <div class="cap">
+          <b class="n">2</b>
+          <div>
+            <h2>Widgets</h2>
+            <p><span lang="de">Acht Widgets landen auf dem Desktop: Weltuhr, Wetter, Kalender, To-dos und mehr. Jedes zeigt seine Information, ohne dass ich es öffne.</span><span lang="en">Eight widgets land on the desktop: world clock, weather, calendar, to-dos and more. Each shows its information without being opened.</span></p>
+          </div>
+        </div>
+        <div class="view" data-view="widgets"><span class="desk" data-desk><canvas class="flat" data-flat="widgets" width="1920" height="1200"></canvas></span></div>
+
+        <div class="cap">
+          <b class="n">3</b>
+          <div>
+            <h2><span lang="de">Bearbeiten</span><span lang="en">Edit Mode</span></h2>
+            <p><span lang="de">Im Bearbeiten-Modus rasten die Widgets auf einem Raster ein. Hier tauschen Wetter und Neue Tabs den Platz.</span><span lang="en">In Edit Mode the widgets snap to a grid. Here Weather and New Tabs change places.</span></p>
+          </div>
+        </div>
+        <div class="view" data-view="edit"><span class="desk" data-desk><canvas class="flat" data-flat="edit" width="1920" height="1200"></canvas></span></div>
+
+        <div class="cap">
+          <b class="n">4</b>
+          <div>
+            <h2>Apps</h2>
+            <p><span lang="de">Das Dock öffnet die Apps. Notizen erscheint in einem Fenster über dem Desktop, und es gibt immer nur eines.</span><span lang="en">The dock opens the apps. Notes appears in a window over the desktop, and there is only ever one.</span></p>
+          </div>
+        </div>
+        <div class="view" data-view="apps"><span class="desk" data-desk><canvas class="flat" data-flat="apps" width="1920" height="1200"></canvas></span></div>
+      </div>
+      <figcaption class="file" data-file aria-live="off"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="mehr" class="sec more">
+  <div class="intro">
+    <h2><span lang="de">Alles an einem Ort, bei jedem neuen Tab.</span><span lang="en">Everything in one place, on every new tab.</span></h2>
+    <p>
+      <span lang="de">webOS ist eine Erweiterung für den Brave-Browser, die ich für mich selbst gebaut habe. Mit der Zeit ist einiges dazugekommen.</span>
+      <span lang="en">webOS is an extension for the Brave browser that I built for myself. Quite a bit has been added over time.</span>
+    </p>
+  </div>
+  <dl class="views">
+    <div><dt><span lang="de">Hintergründe</span><span lang="en">Wallpapers</span></dt><dd><span lang="de">Fünf dunkle Hintergründe mit farbigem Licht von oben. Die Akzentfarbe folgt dem gewählten.</span><span lang="en">Five dark wallpapers with a coloured light from the top. The accent colour follows the chosen one.</span></dd></div>
+    <div><dt><span lang="de">Ambient-Modus</span><span lang="en">Ambient mode</span></dt><dd><span lang="de">Ein Desktop, der in Ruhe gelassen wird, blendet zu einer großen Uhr über dem Hintergrund über.</span><span lang="en">A desktop left alone fades to a large clock over the wallpaper.</span></dd></div>
+    <div><dt><span lang="de">Apple Kalender</span><span lang="en">Apple Calendar</span></dt><dd><span lang="de">Die Termine aus iCloud, nur lesend: im Kalender, im Heute-Widget und als nächster Termin in der Menüleiste.</span><span lang="en">The events from iCloud, read-only: in the calendar, in the Today widget and as the next event in the menu bar.</span></dd></div>
+    <div><dt><span lang="de">Widget-Stapel</span><span lang="en">Widget stacks</span></dt><dd><span lang="de">Widgets gleicher Größe teilen sich einen Platz, eines ist jeweils zu sehen.</span><span lang="en">Widgets of the same size share one place, one shown at a time.</span></dd></div>
+    <div><dt>Apps</dt><dd><span lang="de">Notizen, Zwischenablage, Dev Utilities, Countdowns, Weltuhr und Einstellungen.</span><span lang="en">Notes, Clipboard, Dev Utilities, Countdowns, World Clock and Settings.</span></dd></div>
+    <div><dt><span lang="de">Zwei Sprachen</span><span lang="en">Two languages</span></dt><dd><span lang="de">Englisch und österreichisches Deutsch mit der 24-Stunden-Uhr.</span><span lang="en">English and Austrian German with the 24-hour clock.</span></dd></div>
+  </dl>
+</section>
+
+<section class="sec close">
+  <span class="desk end" data-end><canvas class="flat" data-flat="end" width="1920" height="1200"></canvas></span>
+  <div>
+    <h2><span lang="de">Öffne den Desktop.</span><span lang="en">Open the desktop.</span></h2>
+    <p>
+      <span lang="de">Die echte App ist eine Browser-Erweiterung. Die Demo zeigt sie als Webseite mit Beispieldaten, gespeichert wird nichts.</span>
+      <span lang="en">The real app is a browser extension. The demo shows it as a web page with sample data, and nothing is saved.</span>
+    </p>
+    <div class="cta">
+      <a class="btn primary" data-link="demo" href="https://stefansimanek.at/demos/webos"><span lang="de">Demo öffnen</span><span lang="en">Open the demo</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a class="brand" href="#top"><img src="favicon.svg" alt="" width="26" height="26">webOS</a>
+  <p>
+    <span lang="de">Der Desktop auf dieser Seite ist gezeichnet und zeigt Beispieldaten. Uhrzeit und Datum sind die deines Geräts.</span>
+    <span lang="en">The desktop on this page is drawn and shows sample data. The time and the date are your device’s.</span>
+  </p>
+  <nav>
+    <a data-legal href="https://stefansimanek.at/de/impressum"><span lang="de">Impressum</span><span lang="en">Legal notice</span></a>
+    <a data-legal href="https://stefansimanek.at/de/datenschutz"><span lang="de">Datenschutz</span><span lang="en">Privacy</span></a>
+  </nav>
+</footer>
+
+<script type="module" src="site.js"></script>
+</body>
+</html>
