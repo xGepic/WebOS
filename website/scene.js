@@ -47,7 +47,7 @@ export function start({ canvas, frame, drawings }) {
   const box = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - W / 2, y: H / 2 - (r.top + r.height / 2), w: r.width, top: r.top, bottom: r.bottom }; };
   const slots = Object.fromEntries([...document.querySelectorAll('[data-view]')].map(v => [v.dataset.view, v.querySelector('[data-desk]')])), endEl = $('[data-end]');
 
-  let last = performance.now(), cleared = false, key = '', from, time = 1, cur, lean = 1;
+  let last = performance.now(), cleared = false, key = '', from, time = 1, cur, lean = 0;
   renderer.setAnimationLoop(now => {
     const dt = Math.min(Math.max(now - last, 0) / 1000, .1); last = now;   // the first frame's time can lie before the start
     const s = frame(dt), here = box(slots[s.view]), end = box(endEl);
@@ -62,9 +62,9 @@ export function start({ canvas, frame, drawings }) {
     time = Math.min(1, time + dt / FLY);
     const e = sstep(0, 1, time);
     cur = e < 1 ? { x: lerp(from.x, to.x, e), y: lerp(from.y, to.y, e), w: lerp(from.w, to.w, e) } : { x: to.x, y: to.y, w: to.w };
-    lean += ((toEnd ? .7 : s.tilt) - lean) * (1 - Math.exp(-dt * 6));   // how far the Desktop leans back: a screen lying on a table at first, upright while it is read
+    lean += ((toEnd ? .7 : 0) - lean) * (1 - Math.exp(-dt * 6));   // how far the Desktop leans back: face-on while it is read, where the flat picture was; lying on a table in the closing section
     desk.position.set(cur.x, cur.y + Math.sin(e * Math.PI) * 60, 0); desk.scale.setScalar(cur.w / DW);
-    desk.rotation.set(-(.06 + .4 * lean), .3 * lean, .05 * lean);
+    desk.rotation.set(-.4 * lean, .3 * lean, .05 * lean);
 
     const a = arrange(toEnd ? { ...s, open: 0 } : s);   // in the closing section the Desktop stands without the Window
     put(wall, 0, 0, DW, DH, 0); put(dots, 0, 0, DW, DH, .5, s.edit);

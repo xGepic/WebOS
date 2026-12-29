@@ -4,7 +4,6 @@ import { DW, ITEMS, SHELL, WIDGETS, arrange, faces, drawFlat } from './desk.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const html = document.documentElement;
 const clamp = v => Math.min(1, Math.max(0, v));
-const sstep = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const TITLE = { de: 'webOS: ein neuer Tab, der ein Desktop ist', en: 'webOS: a new tab that is a desktop' };
 const isDe = () => html.lang === 'de';
 const phone = matchMedia('(max-width: 760px)');
@@ -15,7 +14,7 @@ const VIEWS = ['tab', 'widgets', 'edit', 'apps'], AT = [.08, .3, .56, .78];
 export function scenes(p) {
   const at = AT.filter(v => p >= v).length, i = Math.max(0, at - 1), span = (a, b) => clamp((p - a) / (b - a));
   return {
-    view: VIEWS[i], step: at - 1, tilt: 1 - sstep(.02, .1, p),
+    view: VIEWS[i], step: at - 1,
     land: SHELL * span(.1, .26) + WIDGETS * span(.32, .52),
     edit: span(.56, .6) * (1 - span(.76, .8)), swap: span(.61, .73), open: span(.82, .93)
   };
@@ -68,11 +67,12 @@ export function drawings() {
 
 // The flat pictures: every step finished. Without the 3D scene they are what the visitor sees.
 function paint() {
-  const part = !html.classList.contains('gl') && phone.matches, f = drawings();
+  const still = !html.classList.contains('gl'), part = still && phone.matches, f = drawings();
   for (const c of $$('canvas[data-flat]')) {
     const name = c.dataset.flat, crop = part && name !== 'end';
     c.width = crop ? 1120 : 1920; c.height = 1200;
-    drawFlat(c.getContext('2d'), 2, STILL[name], f, { x: crop ? PART[name] : 0, y: 0 });
+    // with the 3D scene the first picture is the story's start, so nothing changes when the scene takes over
+    drawFlat(c.getContext('2d'), 2, !still && name === 'tab' ? scenes(0) : STILL[name], f, { x: crop ? PART[name] : 0, y: 0 });
   }
 }
 phone.addEventListener('change', paint);
